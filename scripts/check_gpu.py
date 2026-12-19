@@ -19,6 +19,7 @@ from datetime import datetime
 from pathlib import Path
 
 import fetalscan  # noqa: F401  (sets model-cache locations before timm is imported)
+from fetalscan.io_utils import write_json
 from fetalscan.paths import REPORTS_DIR
 
 DEFAULT_MODELS = ["resnet50", "efficientnet_b0", "convnext_tiny", "mobilenetv3_large_100"]
@@ -148,7 +149,7 @@ def main() -> None:
         report["amp_fp16_training"].append(res)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    write_json(args.out, report)
     print(f"wrote {args.out}")
 
 
