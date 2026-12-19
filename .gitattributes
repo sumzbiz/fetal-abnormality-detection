@@ -1,0 +1,14 @@
+# Normalise text to LF in the repo; Windows batch files must keep CRLF to run reliably.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.dcm binary
+*.onnx binary
+*.zip binary
+*.pdf binary
+*.whl binary
