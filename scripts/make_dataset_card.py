@@ -227,10 +227,12 @@ def card(summary: dict, plane: dict, checks: dict, cfg: dict) -> str:
         "images were presumably stretched too, from unknown sizes. Real uploads are not stretched."
     )
     add(
-        "4. **On-screen marks differ by source.** The normal images are full screen captures: "
-        "machine logo, settings text panel, grey-scale bar and depth ticks. The anomaly images look "
-        "cropped and show no such marks. Seen by eye on sample sheets; M2 (preprocessing) crops to "
-        "the scan sector and measures what is left."
+        "4. **On-screen marks differ by source.** The FETAL_PLANES_DB originals carry a "
+        "machine logo, a settings text panel, a grey-scale bar and depth ticks. In the "
+        "Roboflow normal copies the logo and text panel are erased (checked against the "
+        "originals), but the grey-scale bar and depth ticks remain. The anomaly images look "
+        "cropped and show no such marks. Seen by eye on sample sheets; M2 (preprocessing) "
+        "crops to the scan sector and measures what is left."
     )
     add(
         f"5. **The export's own split leaks.** {leak['valid']['files_whose_image_is_also_in_export_train']} "

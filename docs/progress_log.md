@@ -167,3 +167,24 @@ Produced by `scripts/check_gpu.py`, written to `reports/env_gpu_check.json` and
   the split rules on synthetic inputs. `tests/test_splits.py` checks the committed CSVs: no picture
   or case in two splits, conflicts left out, labels match the config, and no plane-check patient
   overlaps the Roboflow normals.
+
+## 2026-12-20: M1 decision, M2 started
+
+- **Class decision (user): option A, keep all 16 classes.** The five single-case classes
+  (holoprosencephaly, hydranencephaly, intracranial tumour, mega cisterna magna, vein of Galen)
+  stay in the model and the app; the results will mark them "not measurable: one case in the
+  dataset". The M1 splits are therefore final as committed.
+- **Correction to the M1 notes:** the Roboflow normals are the full FETAL_PLANES_DB frames squeezed
+  to 640×640 (not cropped), but the uploader erased the machine logo and the settings text panel.
+  The grey-scale bar and depth ticks remain. The dataset card is updated.
+- **M2 in progress: scan-area mask** (scratch probes on every picture, not committed):
+  - "dark or flat pixels touching the border are background" cut dark fluid out of the scan (an
+    arachnoid cyst lost its cyst; a dark tumour image kept 1 %): rejected;
+  - the convex hull of the largest textured region fixed that, but missed parts of dark images;
+  - the convex hull of all textured regions above 0.5 % of the frame covers every picture checked,
+    but takes in FETAL_PLANES_DB text panels. The next version leaves thin bright strokes (text,
+    ticks) out of the mask computation only, never out of the image; it has run but is not
+    reviewed yet.
+  - **Decision:** no brightness-based inpainting inside the scan. In this data the "small bright
+    marks" are tissue echoes, not overlays, and removing them would damage anatomy unevenly by
+    class. Only coloured marks will be inpainted.
