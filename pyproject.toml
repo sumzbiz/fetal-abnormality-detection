@@ -1,0 +1,109 @@
+[project]
+name = "fetalscan"
+version = "0.1.0"
+description = "Fetal brain ultrasound anomaly classification with Grad-CAM. Research prototype for decision support, not a diagnostic device."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+# Minimal set that runs the app on Preethi's laptop (CPU only, no PyTorch).
+runtime = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "python-multipart>=0.0.20",
+    "onnxruntime>=1.20",
+    "numpy>=2.0",
+    "opencv-python-headless>=4.10",
+    "pillow>=11.0",
+    "pydicom>=3.0",
+    "reportlab>=4.2",
+]
+# Training, evaluation and export (developer laptop with the RTX 4050).
+train = [
+    { include-group = "runtime" },
+    "torch>=2.14,<2.15",
+    "torchvision>=0.29,<0.30",
+    "timm>=1.0",
+    "albumentations>=2.0",
+    "mlflow>=3.0",
+    "grad-cam>=1.5",
+    "scikit-learn>=1.5",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+    "imagehash>=4.3",
+    "onnx>=1.17",
+    "onnxscript>=0.2",
+    "pyyaml>=6.0",
+    "psutil>=6.0",
+    "tqdm>=4.66",
+]
+# Dataset download only. Kept apart because roboflow pins many of its dependencies.
+data = [
+    "roboflow>=1.1",
+    "python-dotenv>=1.0",
+]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "pre-commit>=4.0",
+    "pre-commit-hooks>=5.0",
+    "pypdf>=5.0",
+]
+
+[tool.uv]
+default-groups = ["dev", "runtime", "train"]
+# Lock for the developer laptop (Windows) and for CI / Docker (Linux) only.
+environments = ["sys_platform == 'win32'", "sys_platform == 'linux'"]
+# The data group is resolved on its own so roboflow's pins cannot change the
+# versions used for training and at runtime.
+conflicts = [
+    [{ group = "data" }, { group = "train" }],
+    [{ group = "data" }, { group = "runtime" }],
+    [{ group = "data" }, { group = "dev" }],
+]
+# grad-cam asks for opencv-python; everything here uses opencv-python-headless so that
+# training and the runtime share one OpenCV build. A marker that never matches drops it.
+override-dependencies = ["opencv-python ; sys_platform == 'never'"]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu130", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+    { index = "pytorch-cu130", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["app/frontend", ".cache", "data", "mlruns", "dist", "models"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "NPY", "RUF"]
+ignore = ["E501"] # the formatter handles line length
+
+[tool.ruff.lint.isort]
+known-first-party = ["fetalscan", "app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

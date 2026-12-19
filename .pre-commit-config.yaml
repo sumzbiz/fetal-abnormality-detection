@@ -1,0 +1,50 @@
+# Every hook runs a tool from the project's uv environment, so pre-commit downloads nothing
+# and uses the same ruff version as CI. Install with:  uv run pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: forbid-artifacts
+        name: block data, secrets, model weights and build output
+        language: fail
+        entry: "This file must not be committed (data images, .env, model weights, mlruns, models or dist)."
+        files: '(^|/)\.env$|^(mlruns|dist|models)/|^data/(?!splits/[^/]+\.csv$)|\.(onnx|pt|pth|ckpt|safetensors|h5)$'
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --no-sync ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --no-sync ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: check-added-large-files
+        name: check for added large files
+        entry: uv run --no-sync check-added-large-files --maxkb=1024
+        language: system
+        exclude: ^uv\.lock$
+      - id: detect-private-key
+        name: detect private key
+        entry: uv run --no-sync detect-private-key
+        language: system
+        types: [text]
+      - id: check-yaml
+        name: check yaml
+        entry: uv run --no-sync check-yaml
+        language: system
+        types: [yaml]
+      - id: check-toml
+        name: check toml
+        entry: uv run --no-sync check-toml
+        language: system
+        types: [toml]
+      - id: end-of-file-fixer
+        name: fix end of files
+        entry: uv run --no-sync end-of-file-fixer
+        language: system
+        types: [text]
+      - id: trailing-whitespace
+        name: trim trailing whitespace
+        entry: uv run --no-sync trailing-whitespace-fixer
+        language: system
+        types: [text]
