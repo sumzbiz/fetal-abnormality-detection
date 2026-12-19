@@ -8,6 +8,11 @@ repos:
         language: fail
         entry: "This file must not be committed (data images, .env, model weights, mlruns, models or dist)."
         files: '(^|/)\.env$|^(mlruns|dist|models)/|^data/(?!splits/[^/]+\.csv$)|\.(onnx|pt|pth|ckpt|safetensors|h5)$'
+      - id: no-real-key-in-env-example
+        name: keep .env.example free of real keys
+        language: pygrep
+        entry: '^\s*[A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD)[A-Z0-9_]*\s*=\s*\S'
+        files: (^|/)\.env\.example$
       - id: ruff-check
         name: ruff check
         entry: uv run --no-sync ruff check --fix --exit-non-zero-on-fix
