@@ -1,0 +1,91 @@
+{
+  "generated_by": "scripts/build_plane_check_split.py",
+  "dataset": "FETAL_PLANES_DB (Zenodo record 3904280, CC BY 4.0)",
+  "images": 12400,
+  "patients": 1792,
+  "by_plane": {
+    "Other": 4213,
+    "Fetal brain": 3092,
+    "Fetal thorax": 1718,
+    "Maternal cervix": 1626,
+    "Fetal femur": 1040,
+    "Fetal abdomen": 711
+  },
+  "by_brain_plane": {
+    "Trans-thalamic": 1638,
+    "Trans-cerebellum": 714,
+    "Trans-ventricular": 597,
+    "Other": 143
+  },
+  "by_machine": {
+    "Voluson E6": 5862,
+    "Aloka": 5114,
+    "Voluson S10": 1082,
+    "Other": 342
+  },
+  "excluded": {
+    "patient of the Roboflow normal class": 347,
+    "brain image in a non-standard plane": 136
+  },
+  "excluded_patients_overlapping_roboflow": [
+    709,
+    710,
+    711,
+    712,
+    713,
+    714,
+    715,
+    716,
+    717,
+    718,
+    719,
+    720,
+    721,
+    722,
+    723,
+    724,
+    725,
+    726,
+    727,
+    728,
+    729,
+    730,
+    731,
+    732,
+    733,
+    734,
+    736,
+    737,
+    738,
+    739,
+    740
+  ],
+  "split": {
+    "train": {
+      "patients": 732,
+      "brain_plane": 1217,
+      "other_image": 4544
+    },
+    "val": {
+      "patients": 130,
+      "brain_plane": 227,
+      "other_image": 724
+    },
+    "test": {
+      "patients": 895,
+      "brain_plane": 1406,
+      "other_image": 3799
+    }
+  },
+  "image_sizes": {
+    "959x661": 4633,
+    "640x392": 2730,
+    "1137x787": 1258,
+    "961x663": 1001,
+    "740x448": 810,
+    "692x480": 393,
+    "768x519": 250,
+    "647x381": 235
+  },
+  "distinct_image_sizes": 73
+}

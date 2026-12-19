@@ -1,0 +1,575 @@
+{
+  "generated_by": "scripts/build_splits.py",
+  "dataset": "Roboflow Universe hritwik-trivedi-gkgrv/fetal-brain-abnormalities-ultrasound",
+  "version": 1,
+  "seed": 42,
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "phash_threshold": 6,
+  "totals": {
+    "files": 1768,
+    "sources": 212,
+    "images": 207,
+    "cases": 77,
+    "excluded_files": 70,
+    "excluded_images": 2,
+    "split": {
+      "train": {
+        "cases": 48,
+        "images": 141,
+        "files": 1073
+      },
+      "val": {
+        "cases": 14,
+        "images": 33,
+        "files": 343
+      },
+      "test": {
+        "cases": 15,
+        "images": 31,
+        "files": 282
+      }
+    }
+  },
+  "duplicate_links": [
+    {
+      "source_a": "Copy-of-cerebellah-hypoplasia_20c",
+      "source_b": "Copy-of-moderate-ventriculomegaly_20c",
+      "reason": "pHash distance 0"
+    },
+    {
+      "source_a": "Copy-of-colphocephaly-36c",
+      "source_b": "Copy-of-moderate-ventriculomegaly-36b",
+      "reason": "pHash distance 0"
+    },
+    {
+      "source_a": "Copy-of-mild-ventriculomegaly",
+      "source_b": "Copy-of-mild-ventriculomegaly-18c",
+      "reason": "pHash distance 0"
+    },
+    {
+      "source_a": "Copy-of-moderate-ventriculomegaly-34",
+      "source_b": "Copy-of-moderate-ventriculomegaly-34b",
+      "reason": "pHash distance 0"
+    },
+    {
+      "source_a": "Patient00709_Plane3_2_of_3",
+      "source_b": "Patient00709_Plane3_3_of_3",
+      "reason": "pHash distance 2"
+    }
+  ],
+  "label_conflicts": [
+    "Copy-of-cerebellah-hypoplasia_20c",
+    "Copy-of-colphocephaly-36c",
+    "Copy-of-moderate-ventriculomegaly-36b",
+    "Copy-of-moderate-ventriculomegaly_20c"
+  ],
+  "export_split_leakage": {
+    "valid": {
+      "files": 174,
+      "files_whose_image_is_also_in_export_train": 164
+    },
+    "test": {
+      "files": 176,
+      "files_whose_image_is_also_in_export_train": 171
+    }
+  },
+  "per_class": {
+    "normal": {
+      "display_name": "Normal",
+      "files": 282,
+      "export_split_files": {
+        "test": 24,
+        "train": 227,
+        "valid": 31
+      },
+      "sources": 102,
+      "images": 101,
+      "cases": 31,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 20,
+          "images": 71,
+          "files": 143
+        },
+        "val": {
+          "cases": 6,
+          "images": 15,
+          "files": 72
+        },
+        "test": {
+          "cases": 5,
+          "images": 15,
+          "files": 67
+        }
+      }
+    },
+    "anold-chiari-malformation": {
+      "display_name": "Arnold-Chiari malformation",
+      "files": 50,
+      "export_split_files": {
+        "test": 3,
+        "train": 44,
+        "valid": 3
+      },
+      "sources": 4,
+      "images": 4,
+      "cases": 4,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 2,
+          "images": 2,
+          "files": 24
+        },
+        "val": {
+          "cases": 1,
+          "images": 1,
+          "files": 11
+        },
+        "test": {
+          "cases": 1,
+          "images": 1,
+          "files": 15
+        }
+      }
+    },
+    "arachnoid-cyst": {
+      "display_name": "Arachnoid cyst",
+      "files": 139,
+      "export_split_files": {
+        "test": 13,
+        "train": 112,
+        "valid": 14
+      },
+      "sources": 9,
+      "images": 9,
+      "cases": 5,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 3,
+          "images": 7,
+          "files": 109
+        },
+        "val": {
+          "cases": 1,
+          "images": 1,
+          "files": 17
+        },
+        "test": {
+          "cases": 1,
+          "images": 1,
+          "files": 13
+        }
+      }
+    },
+    "cerebellah-hypoplasia": {
+      "display_name": "Cerebellar hypoplasia",
+      "files": 130,
+      "export_split_files": {
+        "test": 16,
+        "train": 103,
+        "valid": 11
+      },
+      "sources": 8,
+      "images": 8,
+      "cases": 5,
+      "excluded_images": 1,
+      "excluded_files": 13,
+      "split": {
+        "train": {
+          "cases": 3,
+          "images": 5,
+          "files": 83
+        },
+        "val": {
+          "cases": 1,
+          "images": 1,
+          "files": 15
+        },
+        "test": {
+          "cases": 1,
+          "images": 1,
+          "files": 19
+        }
+      }
+    },
+    "colphocephaly": {
+      "display_name": "Colpocephaly",
+      "files": 90,
+      "export_split_files": {
+        "test": 11,
+        "train": 72,
+        "valid": 7
+      },
+      "sources": 6,
+      "images": 6,
+      "cases": 2,
+      "excluded_images": 1,
+      "excluded_files": 17,
+      "split": {
+        "train": {
+          "cases": 1,
+          "images": 3,
+          "files": 45
+        },
+        "val": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        },
+        "test": {
+          "cases": 1,
+          "images": 2,
+          "files": 28
+        }
+      }
+    },
+    "encephalocele": {
+      "display_name": "Encephalocele",
+      "files": 146,
+      "export_split_files": {
+        "test": 15,
+        "train": 113,
+        "valid": 18
+      },
+      "sources": 12,
+      "images": 12,
+      "cases": 4,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 2,
+          "images": 8,
+          "files": 94
+        },
+        "val": {
+          "cases": 1,
+          "images": 3,
+          "files": 40
+        },
+        "test": {
+          "cases": 1,
+          "images": 1,
+          "files": 12
+        }
+      }
+    },
+    "holoprosencephaly": {
+      "display_name": "Holoprosencephaly",
+      "files": 12,
+      "export_split_files": {
+        "test": 4,
+        "train": 7,
+        "valid": 1
+      },
+      "sources": 1,
+      "images": 1,
+      "cases": 1,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 1,
+          "images": 1,
+          "files": 12
+        },
+        "val": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        },
+        "test": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        }
+      }
+    },
+    "hydracenphaly": {
+      "display_name": "Hydranencephaly",
+      "files": 20,
+      "export_split_files": {
+        "test": 2,
+        "train": 17,
+        "valid": 1
+      },
+      "sources": 2,
+      "images": 2,
+      "cases": 1,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 1,
+          "images": 2,
+          "files": 20
+        },
+        "val": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        },
+        "test": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        }
+      }
+    },
+    "intracranial-hemorrdge": {
+      "display_name": "Intracranial haemorrhage",
+      "files": 58,
+      "export_split_files": {
+        "test": 8,
+        "train": 43,
+        "valid": 7
+      },
+      "sources": 5,
+      "images": 5,
+      "cases": 2,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 1,
+          "images": 4,
+          "files": 47
+        },
+        "val": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        },
+        "test": {
+          "cases": 1,
+          "images": 1,
+          "files": 11
+        }
+      }
+    },
+    "intracranial-tumor": {
+      "display_name": "Intracranial tumour",
+      "files": 14,
+      "export_split_files": {
+        "train": 14
+      },
+      "sources": 1,
+      "images": 1,
+      "cases": 1,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 1,
+          "images": 1,
+          "files": 14
+        },
+        "val": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        },
+        "test": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        }
+      }
+    },
+    "m-magna": {
+      "display_name": "Mega cisterna magna",
+      "files": 38,
+      "export_split_files": {
+        "test": 4,
+        "train": 32,
+        "valid": 2
+      },
+      "sources": 3,
+      "images": 3,
+      "cases": 1,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 1,
+          "images": 3,
+          "files": 38
+        },
+        "val": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        },
+        "test": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        }
+      }
+    },
+    "mild-ventriculomegaly": {
+      "display_name": "Mild ventriculomegaly",
+      "files": 246,
+      "export_split_files": {
+        "test": 24,
+        "train": 195,
+        "valid": 27
+      },
+      "sources": 21,
+      "images": 20,
+      "cases": 7,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 5,
+          "images": 14,
+          "files": 172
+        },
+        "val": {
+          "cases": 1,
+          "images": 3,
+          "files": 44
+        },
+        "test": {
+          "cases": 1,
+          "images": 3,
+          "files": 30
+        }
+      }
+    },
+    "moderate-ventriculomegaly": {
+      "display_name": "Moderate ventriculomegaly",
+      "files": 314,
+      "export_split_files": {
+        "test": 26,
+        "train": 258,
+        "valid": 30
+      },
+      "sources": 19,
+      "images": 18,
+      "cases": 7,
+      "excluded_images": 2,
+      "excluded_files": 40,
+      "split": {
+        "train": {
+          "cases": 5,
+          "images": 11,
+          "files": 188
+        },
+        "val": {
+          "cases": 1,
+          "images": 3,
+          "files": 57
+        },
+        "test": {
+          "cases": 1,
+          "images": 2,
+          "files": 29
+        }
+      }
+    },
+    "polencephaly": {
+      "display_name": "Porencephaly",
+      "files": 98,
+      "export_split_files": {
+        "test": 7,
+        "train": 83,
+        "valid": 8
+      },
+      "sources": 8,
+      "images": 8,
+      "cases": 3,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 1,
+          "images": 3,
+          "files": 34
+        },
+        "val": {
+          "cases": 1,
+          "images": 3,
+          "files": 42
+        },
+        "test": {
+          "cases": 1,
+          "images": 2,
+          "files": 22
+        }
+      }
+    },
+    "severe-ventriculomegaly": {
+      "display_name": "Severe ventriculomegaly",
+      "files": 126,
+      "export_split_files": {
+        "test": 19,
+        "train": 94,
+        "valid": 13
+      },
+      "sources": 8,
+      "images": 8,
+      "cases": 3,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 1,
+          "images": 3,
+          "files": 45
+        },
+        "val": {
+          "cases": 1,
+          "images": 3,
+          "files": 45
+        },
+        "test": {
+          "cases": 1,
+          "images": 2,
+          "files": 36
+        }
+      }
+    },
+    "vein-of-galen": {
+      "display_name": "Vein of Galen malformation",
+      "files": 5,
+      "export_split_files": {
+        "train": 4,
+        "valid": 1
+      },
+      "sources": 3,
+      "images": 3,
+      "cases": 1,
+      "excluded_images": 0,
+      "excluded_files": 0,
+      "split": {
+        "train": {
+          "cases": 1,
+          "images": 3,
+          "files": 5
+        },
+        "val": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        },
+        "test": {
+          "cases": 0,
+          "images": 0,
+          "files": 0
+        }
+      }
+    }
+  }
+}

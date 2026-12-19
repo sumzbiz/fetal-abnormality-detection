@@ -1,0 +1,484 @@
+path,excluded_reason,Plane,Brain_plane,Patient_num
+data/raw/fetal_planes_db/Images/Patient00656_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,656
+data/raw/fetal_planes_db/Images/Patient00660_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,660
+data/raw/fetal_planes_db/Images/Patient00663_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,663
+data/raw/fetal_planes_db/Images/Patient00664_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,664
+data/raw/fetal_planes_db/Images/Patient00667_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,667
+data/raw/fetal_planes_db/Images/Patient00668_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,668
+data/raw/fetal_planes_db/Images/Patient00674_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,674
+data/raw/fetal_planes_db/Images/Patient00677_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,677
+data/raw/fetal_planes_db/Images/Patient00684_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,684
+data/raw/fetal_planes_db/Images/Patient00684_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,684
+data/raw/fetal_planes_db/Images/Patient00709_Plane2_1_of_2.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,709
+data/raw/fetal_planes_db/Images/Patient00709_Plane2_2_of_2.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,709
+data/raw/fetal_planes_db/Images/Patient00709_Plane3_1_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,709
+data/raw/fetal_planes_db/Images/Patient00709_Plane3_2_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,709
+data/raw/fetal_planes_db/Images/Patient00709_Plane3_3_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,709
+data/raw/fetal_planes_db/Images/Patient00709_Plane4_1_of_1.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,709
+data/raw/fetal_planes_db/Images/Patient00709_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,709
+data/raw/fetal_planes_db/Images/Patient00709_Plane6_1_of_1.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,709
+data/raw/fetal_planes_db/Images/Patient00710_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane3_1_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane3_2_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane3_3_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane3_4_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane3_5_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane3_6_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane4_1_of_2.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane4_2_of_2.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,710
+data/raw/fetal_planes_db/Images/Patient00710_Plane6_1_of_1.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,710
+data/raw/fetal_planes_db/Images/Patient00711_Plane3_1_of_1.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,711
+data/raw/fetal_planes_db/Images/Patient00711_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,711
+data/raw/fetal_planes_db/Images/Patient00711_Plane6_1_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,711
+data/raw/fetal_planes_db/Images/Patient00711_Plane6_2_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,711
+data/raw/fetal_planes_db/Images/Patient00711_Plane6_3_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,711
+data/raw/fetal_planes_db/Images/Patient00711_Plane6_4_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,711
+data/raw/fetal_planes_db/Images/Patient00712_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane3_1_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane3_2_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane3_3_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane3_4_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane4_1_of_3.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane4_2_of_3.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane4_3_of_3.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane6_1_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane6_2_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,712
+data/raw/fetal_planes_db/Images/Patient00712_Plane6_3_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,712
+data/raw/fetal_planes_db/Images/Patient00713_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane3_1_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane3_2_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane3_3_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane3_4_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane5_1_of_2.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane5_2_of_2.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane6_1_of_9.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane6_2_of_9.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane6_3_of_9.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane6_4_of_9.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane6_5_of_9.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane6_6_of_9.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane6_7_of_9.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane6_8_of_9.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00713_Plane6_9_of_9.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,713
+data/raw/fetal_planes_db/Images/Patient00714_Plane3_1_of_8.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane3_2_of_8.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane3_3_of_8.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane3_4_of_8.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane3_5_of_8.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane3_6_of_8.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane3_7_of_8.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane3_8_of_8.png,patient of the Roboflow normal class,Fetal brain,Other,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane4_1_of_1.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane6_1_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane6_2_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane6_3_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane6_4_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,714
+data/raw/fetal_planes_db/Images/Patient00714_Plane6_5_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,714
+data/raw/fetal_planes_db/Images/Patient00715_Plane3_1_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,715
+data/raw/fetal_planes_db/Images/Patient00715_Plane3_2_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,715
+data/raw/fetal_planes_db/Images/Patient00715_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,715
+data/raw/fetal_planes_db/Images/Patient00715_Plane6_1_of_1.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,715
+data/raw/fetal_planes_db/Images/Patient00716_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane3_1_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane3_2_of_6.png,patient of the Roboflow normal class,Fetal brain,Other,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane3_3_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane3_4_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane3_5_of_6.png,patient of the Roboflow normal class,Fetal brain,Other,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane3_6_of_6.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane6_1_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane6_2_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane6_3_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane6_4_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,716
+data/raw/fetal_planes_db/Images/Patient00716_Plane6_5_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,716
+data/raw/fetal_planes_db/Images/Patient00717_Plane3_1_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,717
+data/raw/fetal_planes_db/Images/Patient00717_Plane3_2_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,717
+data/raw/fetal_planes_db/Images/Patient00717_Plane3_3_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,717
+data/raw/fetal_planes_db/Images/Patient00717_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,717
+data/raw/fetal_planes_db/Images/Patient00717_Plane6_1_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,717
+data/raw/fetal_planes_db/Images/Patient00717_Plane6_2_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,717
+data/raw/fetal_planes_db/Images/Patient00717_Plane6_3_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,717
+data/raw/fetal_planes_db/Images/Patient00718_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,718
+data/raw/fetal_planes_db/Images/Patient00718_Plane3_1_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,718
+data/raw/fetal_planes_db/Images/Patient00718_Plane3_2_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,718
+data/raw/fetal_planes_db/Images/Patient00718_Plane3_3_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,718
+data/raw/fetal_planes_db/Images/Patient00718_Plane3_4_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,718
+data/raw/fetal_planes_db/Images/Patient00718_Plane3_5_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,718
+data/raw/fetal_planes_db/Images/Patient00718_Plane6_1_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,718
+data/raw/fetal_planes_db/Images/Patient00718_Plane6_2_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,718
+data/raw/fetal_planes_db/Images/Patient00719_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane3_1_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane3_2_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane6_1_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane6_2_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane1_1_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane1_2_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane1_3_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane1_4_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane1_5_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane1_6_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane1_7_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00719_Plane1_8_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,719
+data/raw/fetal_planes_db/Images/Patient00720_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane3_1_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane3_2_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane5_1_of_2.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane5_2_of_2.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_1_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane6_1_of_1.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_2_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_3_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_4_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_5_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_6_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_7_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_8_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_9_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_10_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_11_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_12_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_13_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_14_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_15_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_16_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_17_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_18_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_19_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_20_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_21_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_22_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_23_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_24_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_25_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_26_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00720_Plane1_27_of_27.png,patient of the Roboflow normal class,Other,Not A Brain,720
+data/raw/fetal_planes_db/Images/Patient00721_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane3_1_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane3_2_of_3.png,patient of the Roboflow normal class,Fetal brain,Other,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane3_3_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane6_1_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane6_2_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_1_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_2_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_3_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_4_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_5_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_6_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_7_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_8_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_9_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00721_Plane1_10_of_10.png,patient of the Roboflow normal class,Other,Not A Brain,721
+data/raw/fetal_planes_db/Images/Patient00722_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane3_1_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane3_2_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane3_3_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane3_4_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane3_5_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane4_1_of_1.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane6_1_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,722
+data/raw/fetal_planes_db/Images/Patient00722_Plane6_2_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,722
+data/raw/fetal_planes_db/Images/Patient00723_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane3_1_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane3_2_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane3_3_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane3_4_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane4_1_of_1.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane6_1_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane6_2_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane6_3_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,723
+data/raw/fetal_planes_db/Images/Patient00723_Plane6_4_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,723
+data/raw/fetal_planes_db/Images/Patient00724_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,724
+data/raw/fetal_planes_db/Images/Patient00724_Plane3_1_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,724
+data/raw/fetal_planes_db/Images/Patient00724_Plane3_2_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,724
+data/raw/fetal_planes_db/Images/Patient00724_Plane3_3_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,724
+data/raw/fetal_planes_db/Images/Patient00724_Plane4_1_of_1.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,724
+data/raw/fetal_planes_db/Images/Patient00724_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,724
+data/raw/fetal_planes_db/Images/Patient00724_Plane6_1_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,724
+data/raw/fetal_planes_db/Images/Patient00724_Plane6_2_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,724
+data/raw/fetal_planes_db/Images/Patient00725_Plane3_1_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,725
+data/raw/fetal_planes_db/Images/Patient00725_Plane3_2_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,725
+data/raw/fetal_planes_db/Images/Patient00725_Plane3_3_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,725
+data/raw/fetal_planes_db/Images/Patient00725_Plane3_4_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,725
+data/raw/fetal_planes_db/Images/Patient00725_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,725
+data/raw/fetal_planes_db/Images/Patient00725_Plane6_1_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,725
+data/raw/fetal_planes_db/Images/Patient00725_Plane6_2_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,725
+data/raw/fetal_planes_db/Images/Patient00725_Plane6_3_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,725
+data/raw/fetal_planes_db/Images/Patient00726_Plane3_1_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,726
+data/raw/fetal_planes_db/Images/Patient00726_Plane3_2_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,726
+data/raw/fetal_planes_db/Images/Patient00726_Plane3_3_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,726
+data/raw/fetal_planes_db/Images/Patient00726_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,726
+data/raw/fetal_planes_db/Images/Patient00726_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,726
+data/raw/fetal_planes_db/Images/Patient00726_Plane6_1_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,726
+data/raw/fetal_planes_db/Images/Patient00726_Plane6_2_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,726
+data/raw/fetal_planes_db/Images/Patient00726_Plane6_3_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,726
+data/raw/fetal_planes_db/Images/Patient00726_Plane6_4_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,726
+data/raw/fetal_planes_db/Images/Patient00726_Plane6_5_of_5.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,726
+data/raw/fetal_planes_db/Images/Patient00727_Plane3_1_of_2.png,patient of the Roboflow normal class,Fetal brain,Other,727
+data/raw/fetal_planes_db/Images/Patient00727_Plane3_2_of_2.png,patient of the Roboflow normal class,Fetal brain,Other,727
+data/raw/fetal_planes_db/Images/Patient00728_Plane3_1_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,728
+data/raw/fetal_planes_db/Images/Patient00728_Plane3_2_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,728
+data/raw/fetal_planes_db/Images/Patient00728_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,728
+data/raw/fetal_planes_db/Images/Patient00728_Plane6_1_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,728
+data/raw/fetal_planes_db/Images/Patient00728_Plane6_2_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,728
+data/raw/fetal_planes_db/Images/Patient00728_Plane6_3_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,728
+data/raw/fetal_planes_db/Images/Patient00728_Plane6_4_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,728
+data/raw/fetal_planes_db/Images/Patient00729_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,729
+data/raw/fetal_planes_db/Images/Patient00729_Plane3_1_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,729
+data/raw/fetal_planes_db/Images/Patient00729_Plane3_2_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,729
+data/raw/fetal_planes_db/Images/Patient00729_Plane3_3_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,729
+data/raw/fetal_planes_db/Images/Patient00729_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,729
+data/raw/fetal_planes_db/Images/Patient00729_Plane6_1_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,729
+data/raw/fetal_planes_db/Images/Patient00729_Plane6_2_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,729
+data/raw/fetal_planes_db/Images/Patient00729_Plane6_3_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,729
+data/raw/fetal_planes_db/Images/Patient00730_Plane3_1_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,730
+data/raw/fetal_planes_db/Images/Patient00730_Plane3_2_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,730
+data/raw/fetal_planes_db/Images/Patient00730_Plane6_1_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,730
+data/raw/fetal_planes_db/Images/Patient00730_Plane6_2_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,730
+data/raw/fetal_planes_db/Images/Patient00730_Plane6_3_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,730
+data/raw/fetal_planes_db/Images/Patient00730_Plane6_4_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,730
+data/raw/fetal_planes_db/Images/Patient00730_Plane6_5_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,730
+data/raw/fetal_planes_db/Images/Patient00730_Plane6_6_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,730
+data/raw/fetal_planes_db/Images/Patient00731_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane3_1_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane3_2_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane3_3_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane3_4_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane5_1_of_2.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane5_2_of_2.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane6_1_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane6_2_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane6_3_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,731
+data/raw/fetal_planes_db/Images/Patient00731_Plane6_4_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,731
+data/raw/fetal_planes_db/Images/Patient00732_Plane3_1_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane3_2_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane3_3_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane6_1_of_7.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane6_2_of_7.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane6_3_of_7.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane6_4_of_7.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane6_5_of_7.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane6_6_of_7.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,732
+data/raw/fetal_planes_db/Images/Patient00732_Plane6_7_of_7.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,732
+data/raw/fetal_planes_db/Images/Patient00733_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,733
+data/raw/fetal_planes_db/Images/Patient00733_Plane3_1_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,733
+data/raw/fetal_planes_db/Images/Patient00733_Plane3_2_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,733
+data/raw/fetal_planes_db/Images/Patient00733_Plane3_3_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,733
+data/raw/fetal_planes_db/Images/Patient00733_Plane3_4_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,733
+data/raw/fetal_planes_db/Images/Patient00733_Plane6_1_of_1.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,733
+data/raw/fetal_planes_db/Images/Patient00734_Plane3_1_of_1.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,734
+data/raw/fetal_planes_db/Images/Patient00734_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,734
+data/raw/fetal_planes_db/Images/Patient00734_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,734
+data/raw/fetal_planes_db/Images/Patient00734_Plane6_1_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,734
+data/raw/fetal_planes_db/Images/Patient00734_Plane6_2_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,734
+data/raw/fetal_planes_db/Images/Patient00734_Plane6_3_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,734
+data/raw/fetal_planes_db/Images/Patient00734_Plane6_4_of_4.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,734
+data/raw/fetal_planes_db/Images/Patient00736_Plane3_1_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane3_2_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane3_3_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane3_4_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane3_5_of_5.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane4_1_of_2.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane4_2_of_2.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane6_1_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane6_2_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane6_3_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane6_4_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane6_5_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00736_Plane6_6_of_6.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,736
+data/raw/fetal_planes_db/Images/Patient00737_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane3_1_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane3_2_of_2.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane4_1_of_3.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane4_2_of_3.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane4_3_of_3.png,patient of the Roboflow normal class,Maternal cervix,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane5_1_of_2.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane5_2_of_2.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane1_1_of_1.png,patient of the Roboflow normal class,Other,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane6_1_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane6_2_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00737_Plane6_3_of_3.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,737
+data/raw/fetal_planes_db/Images/Patient00738_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane3_1_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane3_2_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-ventricular,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane3_3_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane3_4_of_4.png,patient of the Roboflow normal class,Fetal brain,Trans-cerebellum,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane1_1_of_9.png,patient of the Roboflow normal class,Other,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane1_2_of_9.png,patient of the Roboflow normal class,Other,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane1_3_of_9.png,patient of the Roboflow normal class,Other,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane1_4_of_9.png,patient of the Roboflow normal class,Other,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane1_5_of_9.png,patient of the Roboflow normal class,Other,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane1_6_of_9.png,patient of the Roboflow normal class,Other,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane1_7_of_9.png,patient of the Roboflow normal class,Other,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane1_8_of_9.png,patient of the Roboflow normal class,Other,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00738_Plane1_9_of_9.png,patient of the Roboflow normal class,Other,Not A Brain,738
+data/raw/fetal_planes_db/Images/Patient00739_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane3_1_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane3_2_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane3_3_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane6_1_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane6_2_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane1_1_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane1_2_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane1_3_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane1_4_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane1_5_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane1_6_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane1_7_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00739_Plane1_8_of_8.png,patient of the Roboflow normal class,Other,Not A Brain,739
+data/raw/fetal_planes_db/Images/Patient00740_Plane2_1_of_1.png,patient of the Roboflow normal class,Fetal abdomen,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane3_1_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane3_2_of_3.png,patient of the Roboflow normal class,Fetal brain,Trans-thalamic,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane3_3_of_3.png,patient of the Roboflow normal class,Fetal brain,Other,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane5_1_of_1.png,patient of the Roboflow normal class,Fetal femur,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane6_1_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane6_2_of_2.png,patient of the Roboflow normal class,Fetal thorax,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane1_1_of_7.png,patient of the Roboflow normal class,Other,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane1_2_of_7.png,patient of the Roboflow normal class,Other,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane1_3_of_7.png,patient of the Roboflow normal class,Other,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane1_4_of_7.png,patient of the Roboflow normal class,Other,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane1_5_of_7.png,patient of the Roboflow normal class,Other,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane1_6_of_7.png,patient of the Roboflow normal class,Other,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00740_Plane1_7_of_7.png,patient of the Roboflow normal class,Other,Not A Brain,740
+data/raw/fetal_planes_db/Images/Patient00746_Plane3_2_of_6.png,brain image in a non-standard plane,Fetal brain,Other,746
+data/raw/fetal_planes_db/Images/Patient00756_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,756
+data/raw/fetal_planes_db/Images/Patient00759_Plane3_2_of_4.png,brain image in a non-standard plane,Fetal brain,Other,759
+data/raw/fetal_planes_db/Images/Patient00768_Plane3_1_of_3.png,brain image in a non-standard plane,Fetal brain,Other,768
+data/raw/fetal_planes_db/Images/Patient00782_Plane3_2_of_4.png,brain image in a non-standard plane,Fetal brain,Other,782
+data/raw/fetal_planes_db/Images/Patient00782_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,782
+data/raw/fetal_planes_db/Images/Patient00783_Plane3_2_of_5.png,brain image in a non-standard plane,Fetal brain,Other,783
+data/raw/fetal_planes_db/Images/Patient00788_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,788
+data/raw/fetal_planes_db/Images/Patient00788_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,788
+data/raw/fetal_planes_db/Images/Patient00803_Plane3_1_of_5.png,brain image in a non-standard plane,Fetal brain,Other,803
+data/raw/fetal_planes_db/Images/Patient00814_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,814
+data/raw/fetal_planes_db/Images/Patient00827_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,827
+data/raw/fetal_planes_db/Images/Patient00844_Plane3_1_of_4.png,brain image in a non-standard plane,Fetal brain,Other,844
+data/raw/fetal_planes_db/Images/Patient00844_Plane3_2_of_4.png,brain image in a non-standard plane,Fetal brain,Other,844
+data/raw/fetal_planes_db/Images/Patient00844_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,844
+data/raw/fetal_planes_db/Images/Patient00844_Plane3_4_of_4.png,brain image in a non-standard plane,Fetal brain,Other,844
+data/raw/fetal_planes_db/Images/Patient00849_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,849
+data/raw/fetal_planes_db/Images/Patient00888_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,888
+data/raw/fetal_planes_db/Images/Patient00890_Plane3_1_of_4.png,brain image in a non-standard plane,Fetal brain,Other,890
+data/raw/fetal_planes_db/Images/Patient00900_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,900
+data/raw/fetal_planes_db/Images/Patient00904_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,904
+data/raw/fetal_planes_db/Images/Patient00914_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,914
+data/raw/fetal_planes_db/Images/Patient00919_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,919
+data/raw/fetal_planes_db/Images/Patient00939_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,939
+data/raw/fetal_planes_db/Images/Patient00944_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,944
+data/raw/fetal_planes_db/Images/Patient00945_Plane3_2_of_4.png,brain image in a non-standard plane,Fetal brain,Other,945
+data/raw/fetal_planes_db/Images/Patient00964_Plane3_4_of_4.png,brain image in a non-standard plane,Fetal brain,Other,964
+data/raw/fetal_planes_db/Images/Patient00981_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,981
+data/raw/fetal_planes_db/Images/Patient00984_Plane3_5_of_8.png,brain image in a non-standard plane,Fetal brain,Other,984
+data/raw/fetal_planes_db/Images/Patient00984_Plane3_6_of_8.png,brain image in a non-standard plane,Fetal brain,Other,984
+data/raw/fetal_planes_db/Images/Patient00984_Plane3_7_of_8.png,brain image in a non-standard plane,Fetal brain,Other,984
+data/raw/fetal_planes_db/Images/Patient00988_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,988
+data/raw/fetal_planes_db/Images/Patient00994_Plane3_4_of_4.png,brain image in a non-standard plane,Fetal brain,Other,994
+data/raw/fetal_planes_db/Images/Patient01001_Plane3_2_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1001
+data/raw/fetal_planes_db/Images/Patient01007_Plane3_2_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1007
+data/raw/fetal_planes_db/Images/Patient01007_Plane3_3_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1007
+data/raw/fetal_planes_db/Images/Patient01013_Plane3_4_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1013
+data/raw/fetal_planes_db/Images/Patient01020_Plane3_3_of_10.png,brain image in a non-standard plane,Fetal brain,Other,1020
+data/raw/fetal_planes_db/Images/Patient01020_Plane3_5_of_10.png,brain image in a non-standard plane,Fetal brain,Other,1020
+data/raw/fetal_planes_db/Images/Patient01022_Plane3_1_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1022
+data/raw/fetal_planes_db/Images/Patient01026_Plane3_6_of_6.png,brain image in a non-standard plane,Fetal brain,Other,1026
+data/raw/fetal_planes_db/Images/Patient01044_Plane3_5_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1044
+data/raw/fetal_planes_db/Images/Patient01055_Plane3_1_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1055
+data/raw/fetal_planes_db/Images/Patient01058_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1058
+data/raw/fetal_planes_db/Images/Patient01059_Plane3_5_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1059
+data/raw/fetal_planes_db/Images/Patient01072_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,1072
+data/raw/fetal_planes_db/Images/Patient01075_Plane3_1_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1075
+data/raw/fetal_planes_db/Images/Patient01075_Plane3_4_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1075
+data/raw/fetal_planes_db/Images/Patient01097_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1097
+data/raw/fetal_planes_db/Images/Patient01105_Plane3_4_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1105
+data/raw/fetal_planes_db/Images/Patient01105_Plane3_5_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1105
+data/raw/fetal_planes_db/Images/Patient01108_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,1108
+data/raw/fetal_planes_db/Images/Patient01139_Plane3_5_of_6.png,brain image in a non-standard plane,Fetal brain,Other,1139
+data/raw/fetal_planes_db/Images/Patient01141_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1141
+data/raw/fetal_planes_db/Images/Patient01158_Plane3_4_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1158
+data/raw/fetal_planes_db/Images/Patient01181_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1181
+data/raw/fetal_planes_db/Images/Patient01186_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1186
+data/raw/fetal_planes_db/Images/Patient01193_Plane3_3_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1193
+data/raw/fetal_planes_db/Images/Patient01196_Plane3_2_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1196
+data/raw/fetal_planes_db/Images/Patient01198_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1198
+data/raw/fetal_planes_db/Images/Patient01209_Plane3_5_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1209
+data/raw/fetal_planes_db/Images/Patient01224_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1224
+data/raw/fetal_planes_db/Images/Patient01229_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1229
+data/raw/fetal_planes_db/Images/Patient01239_Plane3_1_of_6.png,brain image in a non-standard plane,Fetal brain,Other,1239
+data/raw/fetal_planes_db/Images/Patient01249_Plane3_1_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1249
+data/raw/fetal_planes_db/Images/Patient01249_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1249
+data/raw/fetal_planes_db/Images/Patient01249_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1249
+data/raw/fetal_planes_db/Images/Patient01271_Plane3_3_of_15.png,brain image in a non-standard plane,Fetal brain,Other,1271
+data/raw/fetal_planes_db/Images/Patient01271_Plane3_7_of_15.png,brain image in a non-standard plane,Fetal brain,Other,1271
+data/raw/fetal_planes_db/Images/Patient01272_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1272
+data/raw/fetal_planes_db/Images/Patient01279_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,1279
+data/raw/fetal_planes_db/Images/Patient01280_Plane3_3_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1280
+data/raw/fetal_planes_db/Images/Patient01284_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,1284
+data/raw/fetal_planes_db/Images/Patient01288_Plane3_4_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1288
+data/raw/fetal_planes_db/Images/Patient01298_Plane3_6_of_9.png,brain image in a non-standard plane,Fetal brain,Other,1298
+data/raw/fetal_planes_db/Images/Patient01298_Plane3_7_of_9.png,brain image in a non-standard plane,Fetal brain,Other,1298
+data/raw/fetal_planes_db/Images/Patient01301_Plane3_1_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1301
+data/raw/fetal_planes_db/Images/Patient01304_Plane3_4_of_6.png,brain image in a non-standard plane,Fetal brain,Other,1304
+data/raw/fetal_planes_db/Images/Patient01316_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1316
+data/raw/fetal_planes_db/Images/Patient01323_Plane3_4_of_8.png,brain image in a non-standard plane,Fetal brain,Other,1323
+data/raw/fetal_planes_db/Images/Patient01327_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1327
+data/raw/fetal_planes_db/Images/Patient01344_Plane3_4_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1344
+data/raw/fetal_planes_db/Images/Patient01346_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1346
+data/raw/fetal_planes_db/Images/Patient01354_Plane3_1_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1354
+data/raw/fetal_planes_db/Images/Patient01360_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1360
+data/raw/fetal_planes_db/Images/Patient01371_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,1371
+data/raw/fetal_planes_db/Images/Patient01390_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1390
+data/raw/fetal_planes_db/Images/Patient01391_Plane3_1_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1391
+data/raw/fetal_planes_db/Images/Patient01391_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1391
+data/raw/fetal_planes_db/Images/Patient01394_Plane3_1_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1394
+data/raw/fetal_planes_db/Images/Patient01417_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,1417
+data/raw/fetal_planes_db/Images/Patient01419_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1419
+data/raw/fetal_planes_db/Images/Patient01444_Plane3_1_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1444
+data/raw/fetal_planes_db/Images/Patient01444_Plane3_3_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1444
+data/raw/fetal_planes_db/Images/Patient01444_Plane3_6_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1444
+data/raw/fetal_planes_db/Images/Patient01444_Plane3_7_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1444
+data/raw/fetal_planes_db/Images/Patient01472_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1472
+data/raw/fetal_planes_db/Images/Patient01510_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1510
+data/raw/fetal_planes_db/Images/Patient01531_Plane3_1_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1531
+data/raw/fetal_planes_db/Images/Patient01531_Plane3_7_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1531
+data/raw/fetal_planes_db/Images/Patient01568_Plane3_1_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1568
+data/raw/fetal_planes_db/Images/Patient01568_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1568
+data/raw/fetal_planes_db/Images/Patient01571_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,1571
+data/raw/fetal_planes_db/Images/Patient01606_Plane3_1_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1606
+data/raw/fetal_planes_db/Images/Patient01612_Plane3_1_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1612
+data/raw/fetal_planes_db/Images/Patient01619_Plane3_1_of_1.png,brain image in a non-standard plane,Fetal brain,Other,1619
+data/raw/fetal_planes_db/Images/Patient01635_Plane3_1_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1635
+data/raw/fetal_planes_db/Images/Patient01636_Plane3_2_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1636
+data/raw/fetal_planes_db/Images/Patient01646_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1646
+data/raw/fetal_planes_db/Images/Patient01647_Plane3_4_of_9.png,brain image in a non-standard plane,Fetal brain,Other,1647
+data/raw/fetal_planes_db/Images/Patient01656_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1656
+data/raw/fetal_planes_db/Images/Patient01656_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1656
+data/raw/fetal_planes_db/Images/Patient01670_Plane3_7_of_7.png,brain image in a non-standard plane,Fetal brain,Other,1670
+data/raw/fetal_planes_db/Images/Patient01671_Plane3_2_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1671
+data/raw/fetal_planes_db/Images/Patient01692_Plane3_3_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1692
+data/raw/fetal_planes_db/Images/Patient01694_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1694
+data/raw/fetal_planes_db/Images/Patient01695_Plane3_1_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1695
+data/raw/fetal_planes_db/Images/Patient01695_Plane3_4_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1695
+data/raw/fetal_planes_db/Images/Patient01702_Plane3_1_of_8.png,brain image in a non-standard plane,Fetal brain,Other,1702
+data/raw/fetal_planes_db/Images/Patient01702_Plane3_2_of_8.png,brain image in a non-standard plane,Fetal brain,Other,1702
+data/raw/fetal_planes_db/Images/Patient01712_Plane3_3_of_5.png,brain image in a non-standard plane,Fetal brain,Other,1712
+data/raw/fetal_planes_db/Images/Patient01714_Plane3_1_of_2.png,brain image in a non-standard plane,Fetal brain,Other,1714
+data/raw/fetal_planes_db/Images/Patient01719_Plane3_1_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1719
+data/raw/fetal_planes_db/Images/Patient01765_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1765
+data/raw/fetal_planes_db/Images/Patient01766_Plane3_3_of_3.png,brain image in a non-standard plane,Fetal brain,Other,1766
+data/raw/fetal_planes_db/Images/Patient01771_Plane3_4_of_4.png,brain image in a non-standard plane,Fetal brain,Other,1771

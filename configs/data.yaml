@@ -1,0 +1,44 @@
+# Data settings for scripts/build_splits.py, scripts/build_plane_check_split.py and
+# scripts/make_dataset_card.py. Changing anything here changes the splits: rerun those scripts.
+
+seed: 42
+split_ratios: {train: 0.70, val: 0.15, test: 0.15}
+
+roboflow:
+  root: data/raw/roboflow/v1-folder   # version 1, "folder" export (classification)
+  version: 1
+  # Two files are near-duplicates when the Hamming distance between their 64-bit pHashes (plain or
+  # mirrored) is at most this. Set by viewing pairs: every pair at 0-6 was the same picture; at 8
+  # the first different pictures appear (docs/progress_log.md, M1).
+  phash_threshold: 6
+  # Pairs of source names checked by eye and found to be the same picture, which pHash missed
+  # (candidates come from scripts/find_near_duplicates.py). The review of the top 48 candidates
+  # found none beyond what pHash already links.
+  confirmed_duplicates: []
+
+# Folder name -> display name, in model output order (index 0 = normal). Several folder names are
+# misspelled in the dataset; names marked "assumed" are our reading and need confirming.
+classes:
+  normal: Normal
+  anold-chiari-malformation: Arnold-Chiari malformation
+  arachnoid-cyst: Arachnoid cyst
+  cerebellah-hypoplasia: Cerebellar hypoplasia
+  colphocephaly: Colpocephaly
+  encephalocele: Encephalocele
+  holoprosencephaly: Holoprosencephaly
+  hydracenphaly: Hydranencephaly            # assumed (could also be read as hydrocephaly)
+  intracranial-hemorrdge: Intracranial haemorrhage
+  intracranial-tumor: Intracranial tumour
+  m-magna: Mega cisterna magna               # assumed
+  mild-ventriculomegaly: Mild ventriculomegaly
+  moderate-ventriculomegaly: Moderate ventriculomegaly
+  polencephaly: Porencephaly                 # assumed
+  severe-ventriculomegaly: Severe ventriculomegaly
+  vein-of-galen: Vein of Galen malformation
+
+fetal_planes_db:
+  root: data/raw/fetal_planes_db
+  # Plane check: "fetal brain plane" vs "anything else".
+  positive_brain_planes: [Trans-thalamic, Trans-cerebellum, Trans-ventricular]
+  # Brain images labelled "Other" (not one of the three standard planes) are left out.
+  val_fraction: 0.15   # of the paper's training patients; the paper's test patients are our test set
