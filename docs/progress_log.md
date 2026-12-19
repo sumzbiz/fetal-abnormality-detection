@@ -188,3 +188,74 @@ Produced by `scripts/check_gpu.py`, written to `reports/env_gpu_check.json` and
   - **Decision:** no brightness-based inpainting inside the scan. In this data the "small bright
     marks" are tissue echoes, not overlays, and removing them would damage anatomy unevenly by
     class. Only coloured marks will be inpainted.
+
+## 2026-12-20: M2 preprocessing (done)
+
+The user asked me to finish the whole project without stopping at each milestone, so from here
+on milestones are logged but not paused at.
+
+**Algorithm** (`src/fetalscan/preprocess.py`, used by training through the cache and by the app):
+1. Decode by file content (not name): JPEG, PNG (and BMP/TIFF/WebP via Pillow, EXIF rotation
+   applied) or DICOM (first frame of multi-frame files; MONOCHROME1 inverted; VOI LUT/window when
+   present, else min-max for >8-bit; RGB converted). Unsupported compression, empty, unreadable or
+   tiny (<32 px) inputs raise `UnsupportedImageError` with a plain message. Strongly coloured pixels
+   (max-min channel > 40) are noted as possible coloured calipers.
+2. Grey, longer side scaled to 640 px (working size).
+3. Scan area = convex hull of the "thick textured regions": 5x5 local std >= 1.5, computed on a
+   copy where very dark frames are brightened (99th percentile to 160, gain <= 8) and thin bright
+   strokes are removed; closing 5 px; opening 21 px (zero border); regions >= 0.5 % of the frame.
+   Outside the area is set to black (margins, grey rotation fill, text panels, grey-scale bars,
+   depth ticks). Inside it, thin bright strokes on a flat background (screen text) are set to black.
+4. Coloured marks inside the area are inpainted (OpenCV TELEA).
+5. Crop to the area's bounding box, pad to square with black, resize to 224 (INTER_AREA).
+   `to_model_input` replicates to 3 channels and applies ImageNet normalisation.
+
+**What was tried and rejected** (scratch probes on every picture, viewed as contact sheets):
+- "dark or flat pixels touching the border are background": cut dark fluid out of the scan;
+- hull of the largest textured region: missed parts of dark images;
+- hull of all large textured regions: took in FETAL_PLANES_DB text panels and grey-scale bars;
+- the 21 px opening with OpenCV's default border kept grey-scale bars touching the image edge
+  (fixed with a zero border);
+- heavily darkened augmented copies (two encephalocele files kept 2 % of the frame): fixed by
+  brightening dark frames when finding the area (the image itself is not brightened);
+- a first text rule ("thin bright strokes away from thick regions") blanked thin echoes inside
+  205 of 282 normal files. Replaced by "on a flat background": now 0 Roboflow files are touched,
+  and 107 of a sample of 200 FETAL_PLANES_DB validation screenshots have small text removed.
+
+**Measured** (`scripts/preprocess_dataset.py` -> `reports/preprocess_summary.json`): median share
+of the frame inside the scan area 0.55-0.88 by class; crop aspect about 1.0 (expected: Roboflow
+squeezed every image to 640x640); 0 files with coloured marks; 0 Roboflow files with text strokes
+blanked. Before/after sheets for every class and every FETAL_PLANES_DB plane:
+`scripts/preprocess_grid.py` -> `reports/figures/scans/preprocess_grid_*.png` (not committed).
+
+**Text and calipers.** The training images have no text or calipers inside the scan (M1), so
+inpainting has nothing to act on in training. White calipers inside the anatomy of a real upload
+are *not* removed: in this data the small bright marks inside the scan are tissue echoes, and a
+brightness rule would damage them unevenly by class. Grad-CAM checks (M3 quick check and M6
+energy check) look for heatmaps outside the scan area or on the crop border instead.
+
+**Cache.** `data/processed/roboflow.npy` (1,698 files, 33 s) and `plane_check.npy` (11,917
+files, about 110 s) with 8 processes; a fingerprint of preprocess.py is stored and checked on load.
+
+**Tests.** 13 synthetic tests: fan with text, bar and ticks; grey fill; coloured caliper;
+aspect/padding; file vs bytes parity; JPEG/PNG/DICOM (MONOCHROME1, multi-frame, RGB, 16-bit
+with a VOI window); errors; no torch import at runtime.
+
+## 2026-12-20: M3 training set-up
+
+- Models: baseline CNN (from scratch, about 1.7 M parameters), ResNet-50, EfficientNet-B0,
+  DenseNet-121, MobileNetV3-Large and ConvNeXt-Tiny (timm ImageNet weights). All end in feature
+  map -> GAP -> dropout 0.3 -> linear, so the CAM is exact (ConvNeXt's LayerNorm is applied at
+  every position before pooling; MobileNetV3's extra 1280-unit head layer is dropped).
+- Each training picture is equally likely to be drawn (file weight 1/copies); class weights are
+  1/sqrt(pictures in class), normalised. Full inverse-frequency weights would give the
+  single-picture classes 71x the weight of normal; the square root is a compromise (not tuned).
+- AdamW, warmup + cosine, head-only for the first 2 epochs, AMP fp16, batch 32, up to 40 epochs
+  (80 for the baseline), early stop after 12 (20) epochs without a better validation macro-F1.
+- Validation metrics are picture-weighted (each file 1/copies); macro-F1 is over the 10 classes
+  that have validation pictures.
+- Augmentation: horizontal flip, rotation +-15 deg, scale 0.87-1.13 independently in x and y
+  (aspect jitter), shift +-6 %, brightness/contrast +-0.2, multiplicative noise 0.85-1.15.
+- Sweep: 6 architectures x seeds 0, 1, 2 (`scripts/sweep.py`), started 05:08. Warm epochs take
+  2-4 s; the first epoch about 80 s (Windows worker start-up). Peak GPU memory 1.4 GB for
+  EfficientNet-B0.

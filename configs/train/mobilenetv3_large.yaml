@@ -1,0 +1,15 @@
+# Training settings for scripts/train.py (see fetalscan.train).
+arch: mobilenetv3_large
+pretrained: true          # ImageNet weights from timm
+epochs: 40
+freeze_epochs: 2          # train only the new head for the first epochs
+warmup_epochs: 1
+batch_size: 32
+lr_backbone: 2.0e-4
+lr_head: 1.0e-3
+weight_decay: 0.05
+dropout: 0.3
+label_smoothing: 0.0
+class_weight_power: 0.5   # class weight ~ 1 / pictures ** 0.5
+patience: 12              # early stop after this many epochs without a better val macro-F1
+num_workers: 4

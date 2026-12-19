@@ -1,0 +1,15 @@
+# Training settings for scripts/train.py (see fetalscan.train): the small CNN, from scratch.
+arch: baseline_cnn
+pretrained: false
+epochs: 80
+freeze_epochs: 0
+warmup_epochs: 2
+batch_size: 32
+lr_backbone: 1.0e-3
+lr_head: 1.0e-3
+weight_decay: 0.05
+dropout: 0.3
+label_smoothing: 0.0
+class_weight_power: 0.5
+patience: 20
+num_workers: 4

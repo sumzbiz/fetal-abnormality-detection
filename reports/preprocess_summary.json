@@ -1,0 +1,151 @@
+{
+  "produced_by": "scripts/preprocess_dataset.py",
+  "preprocess_version": "1",
+  "note": "Per class, over all Roboflow files except the excluded ones. Shares are of the working-size frame (longer side 640 px). 'Text strokes blanked' counts files where thin bright strokes on a flat background were set to black.",
+  "classes": {
+    "normal": {
+      "display_name": "Normal",
+      "files": 282,
+      "scan_area_share_median": 0.798,
+      "scan_area_share_min": 0.408,
+      "crop_aspect_median": 1.0,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "anold-chiari-malformation": {
+      "display_name": "Arnold-Chiari malformation",
+      "files": 50,
+      "scan_area_share_median": 0.821,
+      "scan_area_share_min": 0.323,
+      "crop_aspect_median": 1.0,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "arachnoid-cyst": {
+      "display_name": "Arachnoid cyst",
+      "files": 139,
+      "scan_area_share_median": 0.635,
+      "scan_area_share_min": 0.382,
+      "crop_aspect_median": 0.995,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "cerebellah-hypoplasia": {
+      "display_name": "Cerebellar hypoplasia",
+      "files": 117,
+      "scan_area_share_median": 0.667,
+      "scan_area_share_min": 0.476,
+      "crop_aspect_median": 1.0,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "colphocephaly": {
+      "display_name": "Colpocephaly",
+      "files": 73,
+      "scan_area_share_median": 0.672,
+      "scan_area_share_min": 0.449,
+      "crop_aspect_median": 1.002,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "encephalocele": {
+      "display_name": "Encephalocele",
+      "files": 146,
+      "scan_area_share_median": 0.621,
+      "scan_area_share_min": 0.303,
+      "crop_aspect_median": 1.0,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "holoprosencephaly": {
+      "display_name": "Holoprosencephaly",
+      "files": 12,
+      "scan_area_share_median": 0.72,
+      "scan_area_share_min": 0.648,
+      "crop_aspect_median": 0.984,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "hydracenphaly": {
+      "display_name": "Hydranencephaly",
+      "files": 20,
+      "scan_area_share_median": 0.879,
+      "scan_area_share_min": 0.822,
+      "crop_aspect_median": 1.0,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "intracranial-hemorrdge": {
+      "display_name": "Intracranial haemorrhage",
+      "files": 58,
+      "scan_area_share_median": 0.551,
+      "scan_area_share_min": 0.387,
+      "crop_aspect_median": 0.971,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "intracranial-tumor": {
+      "display_name": "Intracranial tumour",
+      "files": 14,
+      "scan_area_share_median": 0.873,
+      "scan_area_share_min": 0.746,
+      "crop_aspect_median": 1.0,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "m-magna": {
+      "display_name": "Mega cisterna magna",
+      "files": 38,
+      "scan_area_share_median": 0.709,
+      "scan_area_share_min": 0.529,
+      "crop_aspect_median": 0.999,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "mild-ventriculomegaly": {
+      "display_name": "Mild ventriculomegaly",
+      "files": 246,
+      "scan_area_share_median": 0.713,
+      "scan_area_share_min": 0.398,
+      "crop_aspect_median": 0.998,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "moderate-ventriculomegaly": {
+      "display_name": "Moderate ventriculomegaly",
+      "files": 274,
+      "scan_area_share_median": 0.692,
+      "scan_area_share_min": 0.474,
+      "crop_aspect_median": 1.0,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "polencephaly": {
+      "display_name": "Porencephaly",
+      "files": 98,
+      "scan_area_share_median": 0.7,
+      "scan_area_share_min": 0.484,
+      "crop_aspect_median": 1.017,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "severe-ventriculomegaly": {
+      "display_name": "Severe ventriculomegaly",
+      "files": 126,
+      "scan_area_share_median": 0.696,
+      "scan_area_share_min": 0.254,
+      "crop_aspect_median": 0.997,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    },
+    "vein-of-galen": {
+      "display_name": "Vein of Galen malformation",
+      "files": 5,
+      "scan_area_share_median": 0.575,
+      "scan_area_share_min": 0.488,
+      "crop_aspect_median": 0.921,
+      "files_with_inpainted_colour_marks": 0,
+      "files_with_text_strokes_blanked": 0
+    }
+  }
+}
