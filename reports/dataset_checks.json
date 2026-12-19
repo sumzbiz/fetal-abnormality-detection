@@ -1,0 +1,32 @@
+{
+  "generated_by": "scripts/make_dataset_card.py",
+  "normal_sources_found_in_fetal_planes_db": 102,
+  "normal_original_aspect_ratio": {
+    "min": 1.445,
+    "median": 1.451,
+    "max": 1.633
+  },
+  "normal_unsuffixed_copy_vs_original_stretched_phash": {
+    "median": 2.0,
+    "max": 10,
+    "within_threshold": 95,
+    "phash_threshold": 6
+  },
+  "sources_with_several_unsuffixed_copies": 107,
+  "of_which_copies_differ": 105,
+  "median_max_phash_distance_between_unsuffixed_copies": 32,
+  "files_per_image": {
+    "normal": 2.8,
+    "anomaly_classes": 14.0
+  },
+  "metadata_vs_folder_counts": {
+    "arachnoid-cyst": {
+      "metadata": 138,
+      "folders": 139
+    },
+    "intracranial-hemorrdge": {
+      "metadata": 59,
+      "folders": 58
+    }
+  }
+}

@@ -91,3 +91,79 @@ Produced by `scripts/check_gpu.py`, written to `reports/env_gpu_check.json` and
   are: ruff check and format, a large-file check, private-key detection, YAML/TOML checks, and a
   hook that blocks data images, `.env`, model weights, `mlruns/`, `models/` and `dist/`.
 - Smoke tests: the package imports, and importing it does not pull in PyTorch.
+
+## 2026-12-20: M1 Data
+
+### Roboflow dataset
+- Downloaded with `scripts/download_data.py` (the `roboflow` package, key from `.env`; the key is
+  never printed). The project has **only version 1** (2023-10-20), so there is no un-augmented
+  version to prefer. It is a **classification** project (one folder per class, single label), not
+  object detection, so no box-to-label rules were needed. 1,768 files, all 640×640, stretched to
+  a square by Roboflow.
+- **Finding: most files are the uploader's augmented copies.** File names give the source image
+  (`..._aug_N...`). The 1,768 files come from 212 sources, which are 207 distinct pictures. Seen
+  on contact sheets, the copies are rotated with a grey fill, flipped (also upside down), zoomed
+  and re-contrasted, and the copies without an `_aug_` suffix are edited too.
+- **Finding: the export's own train/valid/test split leaks.** 94 % of valid and 97 % of test files
+  are copies of a picture that is also in train. Any result on that split would be inflated.
+  **Decision:** make our own split.
+- **Finding: the normal class is FETAL_PLANES_DB.** All 102 normal sources are FETAL_PLANES_DB
+  brain images from 31 patients (709–740), all from the paper's training split. The anomaly images
+  come from one other, unnamed source. This is exactly the source mixing the brief wanted to avoid,
+  and it cannot be undone with this dataset. The normals are also full screen captures (logo,
+  settings text, grey-scale bar), unlike the anomaly images. M2 crops to the scan sector; the
+  model's heatmaps are checked against this in M3 and M6.
+- **Finding: images are stretched.** The normals' FETAL_PLANES_DB originals are 1.45–1.63:1, so
+  heads are squeezed sideways in the training images. Real uploads are not. To handle in M2
+  (options: aspect-ratio jitter in augmentation, or stretching uploads the same way).
+
+### De-duplication and cases
+- **Decision: three levels.** Files → sources (by name), sources → pictures (identical MD5, or pHash
+  plain/mirrored within 6 bits), pictures → cases (same FETAL_PLANES_DB patient; or same class and
+  same number in `Copy-of-<class>-<number><letter>`). Cases are what the split keeps together.
+- **Why group anomaly images by number:** on contact sheets, same-class images that share the
+  number (for example `encephalocele-20a/20b/20c`, `m-magna-29b/29c/29n`) look like frames of one
+  case. The number may be a gestational week; grouping on it can only make the split stricter.
+- **pHash threshold 6** was set by viewing pairs: every pair at 0–6 bits was the same picture,
+  and at 8 bits the first different pictures appear.
+- pHash only finds copies made with the same edit, so `scripts/find_near_duplicates.py` also ranked
+  every cross-case pair by DINO ViT-S/16 embedding similarity (flip-averaged). The top 48 pairs
+  were checked by eye at full size: no further duplicates. The top 3 were the ones pHash had found.
+- **Two pictures carry two labels**: colpocephaly-36c = moderate ventriculomegaly-36b, and
+  cerebellar hypoplasia_20c = moderate ventriculomegaly_20c (pixel-identical). **Decision: both
+  are left out** (70 files), since a single-label model cannot learn both labels. Their cases
+  are merged, so related images stay in one split.
+
+### Split
+- `scripts/build_splits.py` writes `data/splits/{roboflow_files,train,val,test}.csv` and
+  `reports/data_summary.json`. Whole cases go to one split, 70/15/15 by pictures, seed 42, rare
+  classes placed first. Rules: 1 case → train only; 2 cases → train + test; 3+ → all splits.
+- **Result:** train 141 pictures (48 cases), val 33 (14), test 31 (15). **15 of 16 classes have
+  fewer than 30 pictures after de-duplication.** Holoprosencephaly, hydranencephaly, intracranial
+  tumour, mega cisterna magna and vein of Galen have **one case each**, so they cannot be both
+  trained on and tested. Seven classes have no validation pictures and five have no test
+  pictures. This is the stop rule's situation; the class decision is asked for at the end of M1.
+  These splits are provisional until then.
+
+### FETAL_PLANES_DB (plane check)
+- Downloaded with `scripts/download_fetal_planes.py`: 2,088,522,169 bytes, MD5 matches the Zenodo
+  record. 12,400 images, 1,792 patients.
+- `scripts/build_plane_check_split.py`:
+  - label 1 = trans-thalamic, trans-cerebellum or trans-ventricular; label 0 = abdomen, femur,
+    thorax, cervix or "Other";
+  - left out: 136 brain images in a non-standard plane, and all 347 images of the 31 patients
+    whose brain images are the Roboflow normal class, so the plane check never sees them;
+  - test = the paper's test patients; the paper's training patients are split 85/15 by patient
+    into train and val.
+- Result: train 732 patients (1,217 brain-plane / 4,544 other), val 130 (227 / 724), test 895
+  (1,406 / 3,799).
+
+### Docs and tests
+- `docs/dataset_card.md` is generated by `scripts/make_dataset_card.py`. It also writes the checks
+  behind the card (`reports/dataset_checks.json`) and a sample grid (git-ignored).
+- Display names for misspelled folders are in `configs/data.yaml`. Hydranencephaly (`hydracenphaly`),
+  mega cisterna magna (`m-magna`) and porencephaly (`polencephaly`) are assumed readings, to confirm.
+- Tests: `tests/test_data.py` covers name parsing, case keys, union-find, pHash pairs, conflicts and
+  the split rules on synthetic inputs. `tests/test_splits.py` checks the committed CSVs: no picture
+  or case in two splits, conflicts left out, labels match the config, and no plane-check patient
+  overlaps the Roboflow normals.
