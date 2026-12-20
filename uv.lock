@@ -434,6 +434,7 @@ data = [
 ]
 dev = [
     { name = "httpx" },
+    { name = "onnx" },
     { name = "pre-commit" },
     { name = "pre-commit-hooks" },
     { name = "pypdf" },
@@ -489,6 +490,7 @@ data = [
 ]
 dev = [
     { name = "httpx", specifier = ">=0.28" },
+    { name = "onnx", specifier = ">=1.17" },
     { name = "pre-commit", specifier = ">=4.0" },
     { name = "pre-commit-hooks", specifier = ">=5.0" },
     { name = "pypdf", specifier = ">=5.0" },

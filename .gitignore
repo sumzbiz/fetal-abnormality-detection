@@ -53,3 +53,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Local app data (audit log, optional stored uploads) and demo sample scans (dataset images)
+userdata/
+samples/

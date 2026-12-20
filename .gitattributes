@@ -12,3 +12,6 @@
 *.zip binary
 *.pdf binary
 *.whl binary
+
+# Text files read on Windows by people using the package
+packaging/windows/*.txt text eol=crlf

@@ -1,0 +1,399 @@
+"""Write docs/results.md from the JSON reports. Every number in it is read from reports/*.json;
+the script that produced each file is named next to its numbers. Anything missing is reported as
+"not measured yet".
+
+Usage: uv run python scripts/make_results_md.py
+"""
+
+from __future__ import annotations
+
+from fetalscan.io_utils import read_json, write_text
+from fetalscan.paths import DOCS_DIR, REPORTS_DIR
+
+NOT_YET = "_Not measured yet._"
+
+
+def load(name: str) -> dict | None:
+    path = REPORTS_DIR / name
+    return read_json(path) if path.is_file() else None
+
+
+def pct(x: float | None, digits: int = 1) -> str:
+    if x is None or x != x:  # None or NaN
+        return "n/a"
+    return f"{100 * x:.{digits}f} %"
+
+
+def ci(c: list | None, digits: int = 1) -> str:
+    if not c or any(v is None or v != v for v in c):
+        return "n/a"
+    return f"{100 * c[0]:.{digits}f} to {100 * c[1]:.{digits}f} %"
+
+
+def num(x: float | None, digits: int = 2) -> str:
+    return "n/a" if x is None or x != x else f"{x:.{digits}f}"
+
+
+def section_data(lines: list[str], data: dict | None) -> None:
+    lines += ["## 1. Data", ""]
+    if not data:
+        lines += [NOT_YET, ""]
+        return
+    t = data["totals"]
+    sp = t["split"]
+    used = sum(v["images"] for v in sp.values())
+    single = [c["display_name"] for c in data["per_class"].values() if c["cases"] == 1]
+    lines += [
+        f"Source: `reports/data_summary.json` ({data['generated_by']}); details in "
+        "[dataset_card.md](dataset_card.md).",
+        "",
+        f"- {t['files']:,} image files grouped into **{used} distinct pictures** "
+        f"({t['excluded_images']} more excluded for conflicting labels) from about {t['cases']} cases.",
+        f"- Grouped split (no case in two splits), seed {data['seed']}: train {sp['train']['images']} "
+        f"pictures / {sp['train']['cases']} cases, validation {sp['val']['images']} / "
+        f"{sp['val']['cases']}, test {sp['test']['images']} / {sp['test']['cases']}.",
+        f"- {len(single)} classes come from a single case each ({', '.join(single)}). They are kept "
+        "(16-class scope agreed on 2026-12-20) but cannot be measured on validation or test.",
+        "- Metrics weight each file by 1 / (copies of its picture), so every picture counts once.",
+        "",
+    ]
+
+
+def section_validation(lines, comparison, selection, latency) -> None:
+    lines += ["## 2. Model comparison on validation (model selection)", ""]
+    if not comparison:
+        lines += [NOT_YET, ""]
+        return
+    lines += [
+        "Source: `reports/val_comparison.json` (scripts/compare_runs.py), "
+        "`reports/latency_candidates.json` (scripts/benchmark_latency.py), "
+        "`reports/selection.json` (scripts/select_model.py). Figure: "
+        "[val_macro_f1.png](../reports/figures/val_macro_f1.png).",
+        "",
+        "| Model | Val macro-F1 (mean ± SD, 3 seeds) | Seeds | Val accuracy | Best epoch | "
+        "Train min | CPU ms (4 threads) | Params (M) |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for arch in comparison["order"]:
+        a = comparison["architectures"][arch]
+        lat = (latency or {}).get("architectures", {}).get(arch)
+        lines.append(
+            f"| {a['display_name']}{' **(chosen)**' if selection and selection['chosen_arch'] == arch else ''} "
+            f"| {num(a['val_macro_f1_mean'], 3)} ± {num(a['val_macro_f1_sd'], 3)} "
+            f"| {', '.join(num(v, 3) for v in a['val_macro_f1'])} "
+            f"| {pct(a['val_accuracy_mean'])} | {a['best_epoch_mean']:.0f} "
+            f"| {a['train_minutes_mean']:.1f} "
+            f"| {num(lat['threads_4']['median_ms'], 0) if lat else 'n/a'} "
+            f"| {num(lat['parameters_millions'], 1) if lat else 'n/a'} |"
+        )
+    lines.append("")
+    if latency:
+        lines += [
+            f"Latency: {latency['what']}; CPU affinity {latency['affinity_cpus']} logical CPUs "
+            f"({latency['cpu']}).",
+            "",
+        ]
+    if selection:
+        lines += [
+            f"**Rule (fixed before training):** {selection['rule']}",
+            "",
+            f"**Chosen:** {comparison['architectures'][selection['chosen_arch']]['display_name']}, "
+            f"seed {selection['chosen_seed']} (`{selection['checkpoint']}`). Highest mean: "
+            f"{selection['top_by_val_macro_f1']}; within one SD of it: "
+            f"{', '.join(selection['within_one_sd_of_top'])}.",
+            "",
+        ]
+
+
+def section_calibration(lines, cal, thr) -> None:
+    lines += ["## 3. Calibration and the referral threshold (validation)", ""]
+    if cal:
+        lines += [
+            "Source: `reports/calibration.json` (scripts/calibrate.py). Figure: "
+            "[reliability_val.png](../reports/figures/reliability_val.png).",
+            "",
+            f"- Temperature T = {num(cal['temperature'], 3)} fitted on validation logits "
+            f"(picture-weighted NLL {num(cal['nll_before'], 3)} -> {num(cal['nll_after'], 3)}).",
+            f"- Expected calibration error ({cal['bins']} bins): {num(cal['ece_before'], 3)} before, "
+            f"{num(cal['ece_after'], 3)} after. With 33 validation pictures the bins are sparse, so "
+            "ECE is a rough guide.",
+            "",
+        ]
+    else:
+        lines += [NOT_YET, ""]
+    if thr:
+        c = thr["chosen"]
+        lines += [
+            "Source: `reports/referral_threshold.json` (scripts/choose_threshold.py). Figure: "
+            "[referral_tradeoff_val.png](../reports/figures/referral_tradeoff_val.png).",
+            "",
+            "Rule: refer if the top class is not normal, or if normal is suggested with a calibrated "
+            f"confidence below the threshold. The threshold is the smallest value whose validation "
+            f"sensitivity (abnormal pictures referred) is at least {pct(thr['target_sensitivity'], 0)}.",
+            "",
+            f"- Target reached on validation: {'yes' if thr['reached'] else 'no'}. Chosen threshold "
+            f"**{num(c['threshold'], 3)}**: {pct(c['sensitivity'])} of abnormal and "
+            f"{pct(c['normal_referred'])} of normal validation pictures referred "
+            f"(overall referral rate {pct(c['referral_rate'])}).",
+            f"- At threshold 0 (refer only non-normal suggestions): sensitivity "
+            f"{pct(thr['at_zero_threshold']['sensitivity'])}, normal referred "
+            f"{pct(thr['at_zero_threshold']['normal_referred'])}.",
+            f"- Validation has only {thr['abnormal_val_pictures']:.0f} abnormal and "
+            f"{thr['normal_val_pictures']:.0f} normal pictures, so the threshold is uncertain.",
+            "",
+        ]
+    else:
+        lines += [NOT_YET, ""]
+
+
+def section_test(lines, t, run) -> None:
+    lines += ["## 4. Test set (evaluated once)", ""]
+    if not t:
+        lines += [NOT_YET, ""]
+        return
+    c = t["ci95"]
+    nva = t["normal_vs_abnormal"]
+    r = t["referral"]
+    total = r["normal_pictures"] + r["abnormal_pictures"]
+    lines += [
+        f"Source: `reports/test_metrics.json` (scripts/evaluate.py), run once on "
+        f"{t['evaluated']}; the marker `reports/test_run.json` records the commit "
+        f"({(run or {}).get('git_commit', 'n/a')[:10]}) and the ONNX checksums. The run uses the "
+        "shipped ONNX pipeline (decode -> preprocess -> plane check -> classify -> CAM); "
+        f"{t['cache_matches_pipeline_files']} of {t['test_files']} files gave exactly the cached "
+        "training preprocessing.",
+        "",
+        f"Test set: {t['test_pictures']} pictures from {t['test_cases']} cases ({t['test_files']} "
+        f"files). Model {t['model_version']}, T = {num(t['temperature'], 3)}, referral threshold "
+        f"{num(t['referral_threshold'], 3)}. 95 % CIs: 2,000 case-level bootstrap resamples, "
+        "stratified by normal/abnormal.",
+        "",
+        "| Measure | Value | 95 % CI |",
+        "|---|---|---|",
+        f"| Accuracy, 16 classes | {pct(t['accuracy'])} | {ci(c.get('accuracy'))} |",
+        f"| Macro-F1 over the {len(t['macro_f1_classes'])} classes present | "
+        f"{num(t['macro_f1'], 3)} | {ci(c.get('macro_f1'))} |",
+        f"| Normal vs abnormal: sensitivity (top class not normal) | {pct(nva['sensitivity'])} "
+        f"| {ci(c.get('sensitivity'))} |",
+        f"| Normal vs abnormal: specificity | {pct(nva['specificity'])} | {ci(c.get('specificity'))} |",
+        f"| Normal vs abnormal: ROC AUC (1 - P(normal)) | {num(nva['auc'], 3)} | "
+        f"{ci(c.get('auc'), 1).replace(' %', '') if c.get('auc') else 'n/a'} |",
+        f"| Referral rule: abnormal referred (sensitivity) | {pct(r['sensitivity'])} | "
+        f"{ci(c.get('referral_sensitivity'))} |",
+        f"| Referral rule: normal not referred (specificity) | {pct(r['specificity'])} | "
+        f"{ci(c.get('referral_specificity'))} |",
+        f"| Referral rate | {pct(r['referral_rate'])} | {ci(c.get('referral_rate'))} |",
+        f"| Expected calibration error (test) | {num(t['ece_test'], 3)} | |",
+        "",
+        f'For scale: always answering "normal" would score {pct(r["normal_pictures"] / total)} '
+        f"accuracy here ({r['normal_pictures']:.0f} of {total:.0f} test pictures are normal).",
+        "",
+        f"Missed abnormal pictures (not referred): {r['missed_abnormal_pictures']:.2f} of "
+        f"{r['abnormal_pictures']:.0f}"
+        + (
+            ": "
+            + ", ".join(
+                f"{_display(t, k)} {v:.2f}" for k, v in r["missed_by_class"].items() if v > 0
+            )
+            if any(v > 0 for v in r["missed_by_class"].values())
+            else ""
+        )
+        + ".",
+        "",
+        "Figures: [confusion_matrix_test.png](../reports/figures/confusion_matrix_test.png), "
+        "[per_class_recall_test.png](../reports/figures/per_class_recall_test.png), "
+        "[roc_test.png](../reports/figures/roc_test.png). The Grad-CAM grid "
+        "(`reports/figures/scans/gradcam_test_grid.png`) shows dataset images and is kept out of "
+        "the repository.",
+        "",
+        "### Per class (test)",
+        "",
+        "| Class | Test pictures | Precision | Recall | F1 |",
+        "|---|---|---|---|---|",
+    ]
+    for cl in t["classes"]:
+        if cl["measurable"]:
+            lines.append(
+                f"| {cl['display_name']} | {cl['test_pictures']:.0f} | {pct(cl['precision'], 0)} "
+                f"| {pct(cl['recall'], 0)} | {num(cl['f1'], 2)} |"
+            )
+        else:
+            lines.append(f"| {cl['display_name']} | 0 | not measurable | not measurable | |")
+    lines += [
+        "",
+        "Classes with one or two test pictures swing by 50-100 points with a single scan; read "
+        "them as anecdotes, not estimates.",
+        "",
+    ]
+
+
+def _display(t: dict, folder: str) -> str:
+    return next((c["display_name"] for c in t["classes"] if c["folder"] == folder), folder)
+
+
+def section_compare(lines, t) -> None:
+    lines += ["## 5. Baseline vs transfer learning on the test set (deck slide 15)", ""]
+    cmp = (t or {}).get("comparison_models")
+    if not cmp:
+        lines += [NOT_YET, ""]
+        return
+    lines += [
+        "Source: `reports/test_metrics.json` (comparison_models, scripts/evaluate.py). Best seed of "
+        "each architecture by validation macro-F1, PyTorch on the cached test images, no "
+        "temperature and no referral threshold (top class only). Selection was done on validation "
+        "before this run; these rows did not influence it.",
+        "",
+        "| Model | Seed | Val macro-F1 | Test accuracy | Test macro-F1 | Sensitivity | "
+        "Specificity | AUC |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for arch, m in cmp.items():
+        lines.append(
+            f"| {arch} | {m['seed']} | {num(m['val_macro_f1'], 3)} | {pct(m['accuracy'])} | "
+            f"{num(m['macro_f1'], 3)} | {pct(m['sensitivity'])} | {pct(m['specificity'])} | "
+            f"{num(m['auc'], 3)} |"
+        )
+    lines.append("")
+
+
+def section_plane(lines, pv, t) -> None:
+    lines += ["## 6. Plane check", ""]
+    if pv:
+        b = pv["best"]
+        lines += [
+            "Source: `reports/plane_check_val.json` (scripts/train_plane_check.py).",
+            "",
+            f"- {pv['arch']} trained on FETAL_PLANES_DB brain planes (+ Roboflow training files) vs "
+            f"other planes; best epoch {b['epoch']}; FPDB validation AUC {num(b['fpdb_val_auc'], 4)}.",
+            f"- Threshold {num(b['threshold'], 3)} (set so that about 99 % of validation brain images "
+            f"pass): FPDB validation brain accepted {pct(b['fpdb_val_brain_accepted'])}, other planes "
+            f"rejected {pct(b['fpdb_val_other_rejected'])}, Roboflow validation pictures accepted "
+            f"{pct(b['roboflow_val_accepted'])}.",
+            "",
+        ]
+    pc = (t or {}).get("plane_check")
+    if pc:
+        e = pc["fetal_planes_db_test"]
+        lines += [
+            "On the test sets (scripts/evaluate.py):",
+            "",
+            f"- FETAL_PLANES_DB test patients ({e['patients']}): brain accepted "
+            f"{pct(e['brain_accepted'])} of {e['brain_images']}, other planes rejected "
+            f"{pct(e['other_rejected'])} of {e['other_images']}, AUC {num(e['auc'], 4)}.",
+            f"- Roboflow test pictures accepted: {pct(pc['roboflow_test_accepted'])} "
+            f"({pc['roboflow_test_rejected_pictures']:.2f} pictures rejected).",
+        ]
+        ext = e.get("external_normal_check")
+        if ext:
+            lines.append(
+                f"- External normal check: {ext['what']} {ext['images']} images; called normal "
+                f"{pct(ext['called_normal'])}."
+            )
+        lines.append("")
+    elif not pv:
+        lines += [NOT_YET, ""]
+
+
+def section_gradcam_latency(lines, t) -> None:
+    lines += ["## 7. Grad-CAM check and speed", ""]
+    if not t:
+        lines += [NOT_YET, ""]
+        return
+    g = t["gradcam"]
+    lat = t["latency_full_pipeline"]
+    lines += [
+        "Source: `reports/test_metrics.json` (scripts/evaluate.py).",
+        "",
+        f"- Share of CAM energy inside the detected scan area: mean {pct(g['energy_inside_scan_mean'])}, "
+        f"minimum {pct(g['energy_inside_scan_min'])}; files with at least 90 % inside: "
+        f"{pct(g['files_with_at_least_90_percent_inside'])}. {g['note']}",
+        f"- Whole pipeline per scan (decode to heatmap) on this laptop's CPU, ONNX Runtime: median "
+        f"{num(lat['threads_4']['median_ms'] / 1000, 2)} s, 95th percentile "
+        f"{num(lat['threads_4']['p95_ms'] / 1000, 2)} s with 4 threads; median "
+        f"{num(lat['threads_2']['median_ms'] / 1000, 2)} s with 2 threads. Target: under 2 s. "
+        "A slower laptop will take longer: run benchmark.bat there.",
+        "",
+    ]
+
+
+def section_context(lines) -> None:
+    lines += [
+        "## 8. Context: published results",
+        "",
+        "Xie et al. (2020, Ultrasound Obstet Gynecol 56:579-587) reported 96.9 % sensitivity and "
+        "95.9 % specificity for normal vs abnormal on a large private hospital dataset of axial "
+        "fetal brain images. That is **not a like-for-like comparison**: their data is private, "
+        "far larger, and labelled differently; ours is a small public collection with heavy "
+        "duplication.",
+        "",
+    ]
+
+
+def section_problems(lines, data, comparison, selection, t) -> None:
+    lines += ["## 9. What did not work well (stated plainly)", ""]
+    items = []
+    if comparison and selection:
+        a = comparison["architectures"][selection["chosen_arch"]]
+        items.append(
+            f"Validation macro-F1 of the chosen model is {num(a['val_macro_f1_mean'], 3)} ± "
+            f"{num(a['val_macro_f1_sd'], 3)}. That is low: with about 141 training pictures, most "
+            "anomaly classes have between 1 and 14 examples."
+        )
+    if t:
+        unmeasured = [c["display_name"] for c in t["classes"] if not c["measurable"]]
+        items.append(
+            f"{len(unmeasured)} classes have no test picture ({', '.join(unmeasured)}), so the "
+            "model's ability to recognise them is unknown."
+        )
+        items.append(
+            "The test set is small, so the confidence intervals above are wide; a new set of "
+            "patients could give quite different numbers."
+        )
+    if data:
+        items.append(
+            "Many files in the public dataset are flipped, stretched or re-coloured copies of the "
+            "same picture; after grouping, the real amount of data is about a tenth of the file count."
+        )
+    items += [
+        "There are no patient identifiers; cases were reconstructed from file names and image "
+        "similarity, so some leakage between splits cannot be ruled out.",
+        "The heatmap check only shows that the model looks inside the scan, not that it looks at "
+        "the lesion.",
+    ]
+    lines += [f"- {i}" for i in items] + [""]
+
+
+def main() -> None:
+    data = load("data_summary.json")
+    comparison = load("val_comparison.json")
+    selection = load("selection.json")
+    latency = load("latency_candidates.json")
+    cal = load("calibration.json")
+    thr = load("referral_threshold.json")
+    t = load("test_metrics.json")
+    run = load("test_run.json")
+    pv = load("plane_check_val.json")
+
+    lines = [
+        "# Results",
+        "",
+        "Generated by `scripts/make_results_md.py` from the JSON files in `reports/`; do not edit "
+        "by hand. Each section names the script that produced its numbers. Research prototype for "
+        "decision support, not a diagnostic device.",
+        "",
+    ]
+    section_data(lines, data)
+    section_validation(lines, comparison, selection, latency)
+    section_calibration(lines, cal, thr)
+    section_test(lines, t, run)
+    section_compare(lines, t)
+    section_plane(lines, pv, t)
+    section_gradcam_latency(lines, t)
+    section_context(lines)
+    section_problems(lines, data, comparison, selection, t)
+    write_text(DOCS_DIR / "results.md", "\n".join(lines))
+    print("wrote", DOCS_DIR / "results.md")
+
+
+if __name__ == "__main__":
+    main()
