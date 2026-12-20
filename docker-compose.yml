@@ -1,0 +1,11 @@
+# Run the app in Docker on this computer only: http://127.0.0.1:8000
+services:
+  app:
+    build: .
+    image: fetalscan-check
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./models/release:/app/models:ro
+      - ./userdata:/app/userdata
+    restart: unless-stopped

@@ -59,9 +59,16 @@ export default function App() {
           </a>
           <nav className="nav" aria-label="Main">
             {NAV.map(({ to, label, icon: Icon }) => (
-              <a key={to} href={to} onClick={link(to)} aria-current={route === to ? "page" : undefined}>
+              <a
+                key={to}
+                href={to}
+                onClick={link(to)}
+                aria-current={route === to ? "page" : undefined}
+                aria-label={label}
+                title={label}
+              >
                 <Icon size={16} aria-hidden="true" />
-                {label}
+                <span className="nav-label">{label}</span>
               </a>
             ))}
           </nav>

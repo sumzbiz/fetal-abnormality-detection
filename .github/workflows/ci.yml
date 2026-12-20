@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Lint and tests (CPU)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install Python 3.12 and the locked dependencies (CPU PyTorch on Linux)
+        run: uv sync --frozen
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest -q
+
+  frontend:
+    name: Build the web interface
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  docker:
+    name: Docker image smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build the image
+        run: docker build -t fetalscan-check .
+      - name: Make tiny stand-in models (the real ones are not in the repository)
+        run: |
+          uv run --no-project --with onnx --with numpy python -c "
+          import sys; sys.path.insert(0, '.')
+          from pathlib import Path
+          from tests.tiny_models import write_tiny_models
+          write_tiny_models(Path('ci-models'))"
+      - name: Run the container and call the API
+        run: |
+          docker run -d --name app -p 127.0.0.1:8000:8000 -v "$PWD/ci-models:/app/models:ro" fetalscan-check
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8000/api/health | grep '"status":"ok"'
+          uv run --no-project --with numpy --with pillow --with opencv-python-headless --with pytest python -c "
+          import sys; sys.path.insert(0, '.')
+          from tests.conftest import make_scan, png_bytes
+          open('scan.png', 'wb').write(png_bytes(make_scan()[0]))"
+          curl -sf -F "file=@scan.png" http://127.0.0.1:8000/api/predict | grep '"accepted":true'
+          curl -sf http://127.0.0.1:8000/ | grep -i "<div id=\"root\">"
+      - name: Container logs
+        if: always()
+        run: docker logs app || true

@@ -215,10 +215,16 @@ def make_zip(folder: Path, zip_path: Path) -> None:
 
 
 def main() -> None:
+    global RELEASE_MODELS, DIST
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-offline", action="store_true")
     ap.add_argument("--allow-uncalibrated", action="store_true", help="for testing the scripts")
+    ap.add_argument(
+        "--model-dir", type=Path, default=RELEASE_MODELS, help="for testing the scripts"
+    )
+    ap.add_argument("--out", type=Path, default=DIST, help="output folder")
     args = ap.parse_args()
+    RELEASE_MODELS, DIST = args.model_dir.resolve(), args.out.resolve()
     meta = check_inputs(args.allow_uncalibrated)
     uv = find_uv()
     DIST.mkdir(exist_ok=True)

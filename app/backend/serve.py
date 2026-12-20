@@ -32,9 +32,14 @@ def _port() -> int:
     return int(os.environ.get("FSC_PORT", "8000"))
 
 
+# Never send local checks through a proxy: urllib otherwise uses HTTP_PROXY and the Windows proxy
+# settings even for 127.0.0.1, which breaks start.bat on networks with a proxy.
+_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def _health(port: int, timeout: float = 2.0) -> dict | None:
     try:
-        with urllib.request.urlopen(f"http://{HOST}:{port}/api/health", timeout=timeout) as r:
+        with _DIRECT.open(f"http://{HOST}:{port}/api/health", timeout=timeout) as r:
             body = json.loads(r.read().decode("utf-8"))
     except (OSError, ValueError):
         return None

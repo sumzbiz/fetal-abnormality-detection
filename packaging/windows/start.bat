@@ -5,7 +5,8 @@ setlocal EnableExtensions
 title FetalScan Check
 cd /d "%~dp0"
 set "APP=%~dp0"
-set "PORT=8000"
+if not defined FSC_PORT set "FSC_PORT=8000"
+set "PORT=%FSC_PORT%"
 set "UV=%APP%tools\uv.exe"
 set "VENV=%APP%.venv"
 set "PY=%APP%.venv\Scripts\python.exe"
@@ -14,7 +15,6 @@ set "UV_PYTHON_INSTALL_DIR=%APP%python"
 set "UV_PYTHON_PREFERENCE=only-managed"
 set "UV_NO_CONFIG=1"
 set "PYTHONUTF8=1"
-set "FSC_PORT=%PORT%"
 if not exist "%APP%logs" mkdir "%APP%logs"
 
 echo.
@@ -66,7 +66,7 @@ rem Already running? Then just open it.
 "%PY%" -m app.backend.serve --running
 if not errorlevel 1 (
   echo   FetalScan Check is already running. Opening it in your browser.
-  start "" "http://127.0.0.1:%PORT%/"
+  if not defined FSC_NO_BROWSER start "" "http://127.0.0.1:%PORT%/"
   goto :end
 )
 
@@ -87,7 +87,7 @@ if errorlevel 1 (
 
 echo   Ready. Opening http://127.0.0.1:%PORT%/ in your browser.
 echo   To stop the app, run stop.bat or close the "FetalScan Check server" window.
-start "" "http://127.0.0.1:%PORT%/"
+if not defined FSC_NO_BROWSER start "" "http://127.0.0.1:%PORT%/"
 goto :end
 
 :setupfail

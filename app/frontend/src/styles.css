@@ -139,6 +139,7 @@ a {
 }
 
 .brand-name {
+  white-space: nowrap;
   font-size: 18px;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -160,6 +161,7 @@ a {
 }
 
 .nav a {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1754,6 +1756,10 @@ table.data th.num {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1180px) {
+  .brand-tag,
+  .status .status-text {
+    display: none;
+  }
   .workspace {
     grid-template-columns: minmax(250px, 290px) minmax(0, 1fr);
   }
@@ -1803,6 +1809,17 @@ table.data th.num {
   }
   .screen {
     width: 100%;
+    min-width: 0;
+  }
+  .greyscale,
+  .depth {
+    display: none;
+  }
+  .nav-label {
+    display: none;
+  }
+  .nav a {
+    padding: 0 10px;
   }
   .page-head {
     flex-direction: column;
