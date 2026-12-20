@@ -20,7 +20,10 @@ Science, Sri Krishna Arts and Science College, Coimbatore. Preethi D (24BDS042, 
 The interface also replays each processing step on the uploaded image (upload, scan area found,
 cleaned and cropped, network input, heatmap), lists all 16 scores with a note when the top two
 are close, shows the dataset's own label next to the result for the demo samples, prints optional
-patient details on the PDF without storing them, and has a dark reading-room theme.
+patient details on the PDF without storing them, and has a dark reading-room theme. The
+Analyse page fits a 14-inch laptop at 150 % scaling (about 1280 x 590 pixels for the page in a
+browser tab): the scan, the suggestion, the referral advice and the report button show without
+scrolling.
 
 > **Research prototype for decision support, not a diagnostic device.** The model suggests a
 > class with a confidence; a qualified specialist must interpret every scan. It has not been
@@ -41,7 +44,9 @@ Model details: [docs/model_card.md](docs/model_card.md). Dataset details:
 [docs/dataset_card.md](docs/dataset_card.md). Decisions and their reasons, by date:
 [docs/progress_log.md](docs/progress_log.md). Changes the Review 2 deck needs:
 [docs/deck_updates.md](docs/deck_updates.md). Checks to run on the demo laptop:
-[docs/laptop_checklist.md](docs/laptop_checklist.md).
+[docs/laptop_checklist.md](docs/laptop_checklist.md). What to click and say in the review, with
+short answers to likely questions: [docs/demo_script.md](docs/demo_script.md) (printable:
+[docs/demo_script.pdf](docs/demo_script.pdf)).
 
 ## Architecture
 
@@ -85,8 +90,11 @@ Use the release zip (`FetalScanCheck.zip`, or `FetalScanCheck_offline.zip` witho
 extract it, double-click `start.bat`, and the browser opens at <http://127.0.0.1:8000>. The
 first start installs Python 3.12 and the runtime packages into the folder (no administrator
 rights, nothing installed system-wide). `stop.bat` stops it, and `benchmark.bat` times one
-analysis on that computer. Plain instructions are in `README_RUN.txt` inside the zip; it is
-built from [packaging/windows](packaging/windows) by `scripts/make_release.py`.
+analysis on that computer. `make_desktop_icon.bat` puts a FetalScan Check icon on the desktop
+that does what `start.bat` does, and `DEMO_SCRIPT.pdf` is the demo script. Plain instructions are
+in `README_RUN.txt` inside the zip; it is built from [packaging/windows](packaging/windows) by
+`scripts/make_release.py`, which also writes `FetalScanCheck_source.zip`: the committed files
+(code, docs, results and charts, without data or model weights) for reading the code.
 
 Everything runs locally: no external calls, no telemetry. Uploaded images are kept in memory
 for the report only and are not written to disk unless `FSC_STORE_UPLOADS=true` is set.
@@ -158,7 +166,9 @@ uv run python scripts/make_model_card.py
 cd app/frontend && npm ci && npm run build && cd ../..
 uv run python -m app.backend.serve               # http://127.0.0.1:8000
 uv run python scripts/make_samples.py            # optional demo images (git-ignored)
-uv run python scripts/make_release.py            # dist/FetalScanCheck.zip and the offline zip
+uv run python scripts/make_demo_script.py        # docs/demo_script.md and .pdf, from the reports
+uv run python scripts/make_icon.py               # packaging/windows/fetalscan.ico, the desktop icon
+uv run python scripts/make_release.py            # dist/: the app zip, the offline zip, the source zip
 uv run python scripts/test_release.py            # Windows: run a zip from a fresh folder, measure it
 uv run python scripts/test_release.py --offline  #   the offline zip, internet blocked
 uv run python scripts/test_release.py --remove-uv  # the uv installer fallback
@@ -179,8 +189,8 @@ app/frontend/    React + Vite + TypeScript interface (built into app/backend/sta
 scripts/         one script per step above; each writes JSON to reports/ and names itself in it
 configs/         dataset classes and training settings
 tests/           pytest with synthetic images and tiny ONNX models
-docs/            dataset card, model card, results, deck updates, progress log
-packaging/       Windows start/stop/benchmark scripts and README_RUN.txt
+docs/            dataset card, model card, results, deck updates, demo script, progress log
+packaging/       Windows start/stop/benchmark/desktop-icon scripts, the icon and README_RUN.txt
 reports/         measured results (JSON) and charts; figures that show scans stay local
 ```
 

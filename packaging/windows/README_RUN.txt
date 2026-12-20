@@ -25,6 +25,13 @@ Start
 4. Upload a scan (or pick one of the samples) and press "Analyse scan".
 
 
+Desktop icon
+------------
+Double-click make_desktop_icon.bat once. It puts a "FetalScan Check" icon on the desktop;
+double-clicking that icon starts the app, the same as start.bat. If you move this folder,
+run make_desktop_icon.bat again.
+
+
 Stop
 ----
 Double-click stop.bat, or close the window called "FetalScan Check server".
@@ -51,6 +58,13 @@ If something goes wrong
 - To start completely fresh, delete the .venv folder and run start.bat.
 
 
+For the review
+--------------
+DEMO_SCRIPT.pdf lists what to click during a demonstration, what to say at each step, and
+short answers to likely questions. Print it or keep it open on a phone.
+On a small screen, press F11 in the browser for full screen (F11 again leaves it).
+
+
 Speed test
 ----------
 benchmark.bat measures how long one analysis takes on this computer and saves the result
@@ -60,6 +74,8 @@ in logs\benchmark.txt. The target is under 2 seconds per scan.
 What is in this folder
 ----------------------
 start.bat, stop.bat, benchmark.bat  start, stop and time the app
+make_desktop_icon.bat               puts a FetalScan Check icon (fetalscan.ico) on the desktop
+DEMO_SCRIPT.pdf                     what to click and say in a demonstration
 app\, fetalscan\                    the program (Python) and the built web interface
 models\                             the trained models (ONNX) and their settings
 reports\                            the measured results shown on the "Model performance" page

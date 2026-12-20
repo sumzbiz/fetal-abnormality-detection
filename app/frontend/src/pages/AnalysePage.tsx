@@ -420,6 +420,20 @@ function ViewerPanel(props: {
         </span>
         <h2 id="viewer-title">Scan and explanation</h2>
         <span className="spacer" />
+        <label className="opacity" style={current ? { visibility: "hidden" } : undefined}>
+          <span>Heatmap</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={Math.round(opacity * 100)}
+            disabled={!showHeat}
+            onChange={(e) => setOpacity(Number(e.target.value) / 100)}
+            style={{ "--fill": `${opacity * 100}%` } as CSSProperties}
+            aria-label="Heatmap opacity"
+          />
+          <span className="num">{Math.round(opacity * 100)}%</span>
+        </label>
       </div>
       <div className="viewer-tools">
         <div className="segmented" role="group" aria-label="View">
@@ -445,20 +459,6 @@ function ViewerPanel(props: {
             <ListOrdered size={14} aria-hidden="true" /> Steps
           </button>
         </div>
-        <label className="opacity" style={current ? { visibility: "hidden" } : undefined}>
-          <span>Heatmap</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={Math.round(opacity * 100)}
-            disabled={!showHeat}
-            onChange={(e) => setOpacity(Number(e.target.value) / 100)}
-            style={{ "--fill": `${opacity * 100}%` } as CSSProperties}
-            aria-label="Heatmap opacity"
-          />
-          <span className="num">{Math.round(opacity * 100)}%</span>
-        </label>
       </div>
 
       <div className="monitor">
@@ -734,8 +734,6 @@ function ResultPanel({
 }) {
   const threshold = result?.model.referral_threshold ?? health?.referral_threshold;
   const planeType = result?.accepted ? result.plane_type?.[0] : undefined;
-  const top3 = result?.top3 ?? [];
-  const close = top3.length > 1 && top3[0].probability - top3[1].probability < 0.1;
   return (
     <section className="panel result-panel" aria-labelledby="result-title" aria-live="polite">
       <div className="panel-head">
@@ -827,45 +825,10 @@ function ResultPanel({
             <div>
               <div className="suggests-label">Model suggests</div>
               <div className="suggests-class">{result.suggestion.display_name}</div>
+              {sample && <TruthChip sample={sample} result={result} />}
             </div>
             <ConfidenceRing value={result.suggestion.probability} />
           </div>
-
-          {sample && <SampleTruth sample={sample} result={result} />}
-
-          {planeType && (
-            <div className="plane-row">
-              <Compass size={16} aria-hidden="true" />
-              <span className="plane-label">Plane</span>
-              <strong>{planeType.display_name}</strong>
-              <span className="num">{pct(planeType.probability)}</span>
-              {health?.plane_type_test_accuracy != null && (
-                <span className="plane-note">
-                  Named by a second model, right on {pct(health.plane_type_test_accuracy)} of its test images
-                  (FETAL_PLANES_DB)
-                </span>
-              )}
-            </div>
-          )}
-
-          <div className="section-label">Top three</div>
-          <ol className="top3">
-            {result.top3.map((s) => (
-              <li key={s.folder}>
-                <span>{s.display_name}</span>
-                <span className="num">{pct(s.probability, 1)}</span>
-                <span className="bar" aria-hidden="true">
-                  <i style={{ width: `${Math.max(1, s.probability * 100)}%` }} />
-                </span>
-              </li>
-            ))}
-          </ol>
-          {close && (
-            <p className="close-call">
-              Close call: {top3[1].display_name} is within 10 percentage points of {top3[0].display_name}.
-            </p>
-          )}
-          <AllScores scores={result.scores} />
 
           {result.referral && (
             <div className={`banner ${result.referral.refer ? "refer" : "clear"}`}>
@@ -878,6 +841,22 @@ function ResultPanel({
                 <h3>{result.referral.headline}</h3>
                 <p>{result.referral.reason}</p>
               </div>
+            </div>
+          )}
+
+          <Scores key={`scores-${result.id}`} top3={result.top3} scores={result.scores} />
+
+          {planeType && (
+            <div className="plane-row" title="The plane-type model was tested on FETAL_PLANES_DB test patients">
+              <Compass size={16} aria-hidden="true" />
+              <span className="plane-label">Plane</span>
+              <strong>{planeType.display_name}</strong>
+              <span className="num">{pct(planeType.probability)}</span>
+              {health?.plane_type_test_accuracy != null && (
+                <span className="plane-note">
+                  Named by a second model, right on {pct(health.plane_type_test_accuracy)} of test images
+                </span>
+              )}
             </div>
           )}
 
@@ -911,16 +890,39 @@ function SampleTruth({ sample, result }: { sample: Sample; result: Prediction })
   );
 }
 
-function AllScores({ scores }: { scores: Score[] }) {
-  const [open, setOpen] = useState(false);
-  if (scores.length <= 3) return null;
+function TruthChip({ sample, result }: { sample: Sample; result: Prediction }) {
+  const match = result.suggestion?.display_name.toLowerCase() === sample.label.toLowerCase();
   return (
-    <div className="all-scores">
-      <button className="link-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <ChevronDown size={15} aria-hidden="true" className="chev" />
-        {open ? "Hide the other scores" : `Show all ${scores.length} scores`}
-      </button>
-      {open && (
+    <div className={`truth-chip ${match ? "match" : "differs"}`}>
+      {match ? <CheckCircle2 size={14} aria-hidden="true" /> : <Info size={14} aria-hidden="true" />}
+      {match ? (
+        <span>
+          Matches the dataset label<span className="visually-hidden">: {sample.label}</span>
+        </span>
+      ) : (
+        <span>
+          Dataset label: <strong>{sample.label}</strong>
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Scores({ top3, scores }: { top3: Score[]; scores: Score[] }) {
+  const [all, setAll] = useState(false);
+  const close = top3.length > 1 && top3[0].probability - top3[1].probability < 0.1;
+  return (
+    <div className="scores">
+      <div className="section-row">
+        <span className="section-label">{all ? `All ${scores.length} scores` : "Top three"}</span>
+        {scores.length > 3 && (
+          <button className="link-toggle" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? "Show the top three" : `Show all ${scores.length}`}
+            <ChevronDown size={15} aria-hidden="true" className="chev" />
+          </button>
+        )}
+      </div>
+      {all ? (
         <ol className="score-list">
           {scores.map((s) => (
             <li key={s.folder}>
@@ -932,26 +934,43 @@ function AllScores({ scores }: { scores: Score[] }) {
             </li>
           ))}
         </ol>
+      ) : (
+        <ol className="top3">
+          {top3.map((s) => (
+            <li key={s.folder}>
+              <span>{s.display_name}</span>
+              <span className="num">{pct(s.probability, 1)}</span>
+              <span className="bar" aria-hidden="true">
+                <i style={{ width: `${Math.max(1, s.probability * 100)}%` }} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {close && !all && (
+        <p className="close-call">
+          Close call: {top3[1].display_name} is within 10 percentage points of {top3[0].display_name}.
+        </p>
       )}
     </div>
   );
 }
 
 function ConfidenceRing({ value }: { value: number }) {
-  const r = 32;
+  const r = 34;
   const c = 2 * Math.PI * r;
   const label = useMemo(() => pct(value), [value]);
   return (
     <div className="ring" role="img" aria-label={`Calibrated confidence ${label}`}>
-      <svg width="76" height="76" viewBox="0 0 76 76">
-        <circle cx="38" cy="38" r={r} fill="none" stroke="var(--track)" strokeWidth="7" />
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r={r} fill="none" stroke="var(--track)" strokeWidth="6.5" />
         <circle
-          cx="38"
-          cy="38"
+          cx="40"
+          cy="40"
           r={r}
           fill="none"
           stroke="var(--series)"
-          strokeWidth="7"
+          strokeWidth="6.5"
           strokeLinecap="round"
           strokeDasharray={`${c * value} ${c}`}
         />

@@ -2,13 +2,17 @@
 
 dist/FetalScanCheck.zip          downloads Python 3.12 and the runtime packages on first start
 dist/FetalScanCheck_offline.zip  the same plus a wheelhouse and Python itself: no internet needed
+dist/FetalScanCheck_source.zip   the committed project files at HEAD (git archive): code, docs,
+                                 results and charts, without data, dataset images or model weights
 
-Both contain start.bat / stop.bat / benchmark.bat / README_RUN.txt, the runtime code (no PyTorch),
-the built web interface, the released ONNX models with their JSON settings, the report JSON files
-the "Model performance" page reads, the demo samples (CC BY 4.0, with attribution) and uv.exe.
+The app zips contain start.bat / stop.bat / benchmark.bat / make_desktop_icon.bat (with
+fetalscan.ico) / README_RUN.txt / DEMO_SCRIPT.pdf, the runtime code (no PyTorch), the built web
+interface, the released ONNX models with their JSON settings, the report JSON files the
+"Model performance" page reads, the demo samples (CC BY 4.0, with attribution) and uv.exe.
 
 Needs: models/release/ (scripts/export_onnx.py, calibrate.py, choose_threshold.py), the built UI
-(cd app/frontend && npm run build) and the reports. Usage:
+(cd app/frontend && npm run build), the reports and docs/demo_script.pdf
+(scripts/make_demo_script.py). Usage:
 
     uv run python scripts/make_release.py [--no-offline]
 """
@@ -32,6 +36,7 @@ from fetalscan.paths import REPO_ROOT
 DIST = REPO_ROOT / "dist"
 NAME = "FetalScanCheck"
 RELEASE_MODELS = REPO_ROOT / "models" / "release"
+DEMO_SCRIPT = REPO_ROOT / "docs" / "demo_script.pdf"
 MODEL_FILES = ["classifier.onnx", "classifier.json", "plane_check.onnx", "plane_check.json"]
 # The app runs without the plane-type model; it is shipped when it has been exported.
 OPTIONAL_MODEL_FILES = ["plane_type.onnx", "plane_type.json"]
@@ -74,6 +79,26 @@ It is dual-licensed under the MIT licence and the Apache License 2.0; see
 https://github.com/astral-sh/uv/blob/main/LICENSE-MIT and
 https://github.com/astral-sh/uv/blob/main/LICENSE-APACHE
 FetalScan Check uses it only to install Python and the runtime packages into this folder.
+"""
+SOURCE_NOTE = r"""FetalScan Check - source code
+=============================
+
+This is the source code of the project "Deep Learning Based Fetal Abnormality Detection Using
+Ultrasound", version {version} (commit {commit}). It holds the code, the documents, the
+measured results and the charts. It does not hold the datasets, any dataset images or the
+trained model files: they are large, and the code can be read without them.
+
+To run the app, use FetalScanCheck.zip or FetalScanCheck_offline.zip instead.
+
+Where to look
+  README.md                     what the project does, how it was built, and every result
+  docs\                         results, model card, dataset card, demo script, progress log
+  src\fetalscan\                preprocessing, training, calibration, heatmaps, the pipeline
+  app\backend\, app\frontend\   the web app (FastAPI and React)
+  scripts\                      the scripts that produced every number in docs and reports
+  tests\                        automated tests (synthetic images only)
+
+To read it comfortably, open this folder in Visual Studio Code (File > Open Folder).
 """
 
 
@@ -149,11 +174,19 @@ def stage(target: Path, uv: Path, meta: dict) -> None:
     win = REPO_ROOT / "packaging" / "windows"
     version = python_version()
     uv_ver = uv_version(uv)
-    for name in ["start.bat", "stop.bat", "benchmark.bat", "README_RUN.txt"]:
+    for name in [
+        "start.bat",
+        "stop.bat",
+        "benchmark.bat",
+        "make_desktop_icon.bat",
+        "README_RUN.txt",
+    ]:
         data = (win / name).read_bytes().replace(b"@PYTHON_VERSION@", version.encode())
         data = data.replace(b"@UV_VERSION@", uv_ver.encode())
         data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")  # CRLF for Windows tools
         (target / name).write_bytes(data)
+    shutil.copy2(win / "fetalscan.ico", target / "fetalscan.ico")
+    shutil.copy2(DEMO_SCRIPT, target / "DEMO_SCRIPT.pdf")
 
     (target / "app" / "backend").mkdir(parents=True)
     shutil.copy2(REPO_ROOT / "app" / "__init__.py", target / "app" / "__init__.py")
@@ -228,6 +261,21 @@ def add_offline(target: Path, uv: Path) -> None:
     shutil.copytree(py, target / "python" / py.name, ignore=shutil.ignore_patterns("__pycache__"))
 
 
+def make_source_zip(zip_path: Path) -> None:
+    """The committed files at HEAD, so the copy matches a commit exactly."""
+    if zip_path.exists():
+        zip_path.unlink()
+    prefix = "fetal-abnormality-detection/"
+    run(
+        ["git", "archive", "--format=zip", f"--prefix={prefix}", "-o", str(zip_path), "HEAD"],
+        cwd=REPO_ROOT,
+    )
+    commit = run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT).strip()
+    note = SOURCE_NOTE.format(version=__version__, commit=commit).replace("\n", "\r\n")
+    with zipfile.ZipFile(zip_path, "a", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        z.writestr(prefix + "ABOUT_THIS_COPY.txt", note)
+
+
 def make_zip(folder: Path, zip_path: Path) -> None:
     if zip_path.exists():
         zip_path.unlink()
@@ -249,6 +297,8 @@ def main() -> None:
     args = ap.parse_args()
     RELEASE_MODELS, DIST = args.model_dir.resolve(), args.out.resolve()
     meta = check_inputs(args.allow_uncalibrated)
+    if not DEMO_SCRIPT.is_file():
+        sys.exit("docs/demo_script.pdf is missing; run scripts/make_demo_script.py first")
     uv = find_uv()
     DIST.mkdir(exist_ok=True)
 
@@ -267,6 +317,9 @@ def main() -> None:
         add_offline(offline, uv)
         make_zip(offline, DIST / f"{NAME}_offline.zip")
         sizes[f"{NAME}_offline.zip"] = (DIST / f"{NAME}_offline.zip").stat().st_size
+
+    make_source_zip(DIST / f"{NAME}_source.zip")
+    sizes[f"{NAME}_source.zip"] = (DIST / f"{NAME}_source.zip").stat().st_size
 
     for name, size in sizes.items():
         print(f"{name}: {size / 2**20:.1f} MB")

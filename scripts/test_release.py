@@ -4,7 +4,9 @@ Extracts the zip into a new folder whose path contains spaces, then runs start.b
 down to the Windows system folders and no Python or uv variables, so nothing from the
 development set-up can help. It times the first start (which installs Python and the packages)
 and a second start, calls /api/health, analyses a demo sample, downloads its PDF report, runs
-stop.bat and benchmark.bat, and writes reports/release_test_<online|offline>.json.
+stop.bat and benchmark.bat, runs make_desktop_icon.bat with the shortcut sent to a test folder
+(not the real desktop) and reads the shortcut back, and writes
+reports/release_test_<online|offline>.json.
 
   uv run python scripts/test_release.py                      # dist/FetalScanCheck.zip
   uv run python scripts/test_release.py --offline            # the offline zip, internet blocked
@@ -72,6 +74,31 @@ def run_bat(
             timeout=timeout,
         ).returncode
     return code, time.perf_counter() - start, log.read_text(encoding="utf-8", errors="replace")
+
+
+def read_shortcut(lnk: Path, app: Path) -> dict:
+    """Check a shortcut made by make_desktop_icon.bat, read back through the Windows shell."""
+    if not lnk.is_file():
+        return {}
+    script = (
+        "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:FSC_LNK); "
+        "@{target = $s.TargetPath; folder = $s.WorkingDirectory; icon = $s.IconLocation} "
+        "| ConvertTo-Json -Compress"
+    )
+    done = subprocess.run(
+        ["powershell", "-NoProfile", "-Command", script],
+        env={**os.environ, "FSC_LNK": str(lnk)},
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    info = json.loads(done.stdout)
+    icon = Path(info["icon"].rsplit(",", 1)[0])
+    return {
+        "target_is_start_bat": Path(info["target"]) == app / "start.bat",
+        "starts_in_app_folder": Path(info["folder"]) == app,
+        "icon_is_app_icon": icon == app / "fetalscan.ico" and icon.is_file(),
+    }
 
 
 def get(url: str, timeout: float = 10) -> bytes:
@@ -205,6 +232,18 @@ def main() -> None:
         out["benchmark"] = {
             "exit_code": code,
             "text": bench.read_text(encoding="utf-8") if bench.is_file() else "",
+        }
+        shortcut_dir = base / "desktop for the shortcut test"
+        shortcut_dir.mkdir()
+        icon_env = {**env, "FSC_SHORTCUT_DIR": str(shortcut_dir)}
+        code, _, _ = run_bat(
+            app / "make_desktop_icon.bat", icon_env, base / "desktop-icon.log", timeout=60
+        )
+        lnk = shortcut_dir / "FetalScan Check.lnk"
+        out["desktop_icon"] = {
+            "exit_code": code,
+            "created": lnk.is_file(),
+            **read_shortcut(lnk, app),
         }
         out["installed_mb"] = {
             "note": "hard-linked files counted once; each part counted on its own",

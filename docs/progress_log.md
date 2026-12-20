@@ -488,3 +488,38 @@ and preprocess.py is not edited (its hash is the cache fingerprint stored with t
   Screenshots for slide 14: reports/figures/scans/ui/v0.2/ (not committed: they show scans).
 - Left for the user to delete: ".cache/release test" (release-test folders, including a partial
   one, "online run 114013", from a run stopped to fix the patient-details bug).
+
+## 2026-12-20 (afternoon): version 0.2.1 for Preethi's laptop
+
+- Her laptop, from a photo of its Settings > System > About screen: HP Pavilion 14, 12th Gen
+  Intel Core i5-1235U, 16 GB RAM, 64-bit Windows 11, Edge and Chrome installed. That runs the
+  existing Windows x64 package as it is; the 16-class model, the plane models and every test result
+  stay unchanged. Not known yet: its display resolution and scale (the checklist now asks), and its
+  speed (benchmark.bat on that laptop; nothing is claimed until it has run).
+- Decisions by the user: the layout must fit all three likely screen settings; the guide watches
+  on the laptop screen, not a projector; the app keeps opening in a normal browser tab; add a
+  desktop icon, a source-code copy and a demo script.
+- Layout problem found by measuring the Analyse page in Edge at the page sizes a maximised tab
+  leaves (1920 x 1080 at 150 % -> about 1280 x 591; 1366 x 768 at 100 % -> 1366 x 639;
+  1920 x 1080 at 125 % -> 1536 x 735): at 1280 x 591 the referral box started below the bottom
+  edge and the report button further down; at 1366 x 639 the referral box was cut in half.
+  Fix: the result column now goes suggestion, referral advice, scores, plane, report, assessment;
+  the dataset label became a small chip under the suggestion; "Show all 16" moved into the
+  "Top three" row and swaps the list; the heatmap slider moved into the scan panel's header so the
+  view buttons no longer wrap at 1280 px; and pages up to 780 px high get tighter spacing and a
+  scan sized to the window. Measured again: everything through the report button shows at all
+  three sizes, there is no horizontal scrolling, and 1920 x 951 is unchanged. These checks used a
+  headless-browser script during development, not a repository script.
+- Desktop icon: packaging/windows/make_desktop_icon.bat creates "FetalScan Check.lnk" on the
+  desktop (PowerShell and the Windows shell; no execution-policy change), with
+  packaging/windows/fetalscan.ico drawn from the app logo by scripts/make_icon.py.
+  scripts/test_release.py now runs it with the shortcut sent to a test folder and reads the
+  shortcut back.
+- Source copy: scripts/make_release.py also writes dist/FetalScanCheck_source.zip with
+  `git archive HEAD` plus ABOUT_THIS_COPY.txt: the committed code, docs, results and charts,
+  without data, dataset images or model weights.
+- Demo script: scripts/make_demo_script.py writes docs/demo_script.md and docs/demo_script.pdf
+  (shipped as DEMO_SCRIPT.pdf): ten click-and-say steps on page 1 and short answers on page 2.
+  Every number is read from reports/*.json; the PDF is byte-for-byte reproducible.
+- docs/laptop_checklist.md rewritten for her laptop. It recommends the offline zip, because
+  college networks often block the downloads the normal zip makes on its first start.

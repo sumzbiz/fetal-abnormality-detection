@@ -1111,8 +1111,8 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 
 .ring {
   position: relative;
-  width: 76px;
-  height: 76px;
+  width: 80px;
+  height: 80px;
 }
 
 .ring svg {
@@ -1134,7 +1134,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 }
 
 .ring-value span {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ink-3);
   display: block;
 }
@@ -1877,6 +1877,13 @@ table.data th.num {
     grid-template-columns: 1fr;
     padding: 12px;
   }
+  .panel-head {
+    flex-wrap: wrap;
+  }
+  .panel-head .opacity {
+    flex-basis: 100%;
+    max-width: none;
+  }
   .topbar {
     gap: 12px;
     padding: 0 12px;
@@ -2125,9 +2132,74 @@ table.data th.num {
 
 .plane-row .plane-note {
   grid-column: 1 / -1;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-3);
   line-height: 1.4;
+}
+
+.truth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  padding: 2px 9px 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--hold-line);
+  background: var(--hold-bg);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.truth-chip > svg {
+  flex: none;
+  color: var(--hold);
+}
+
+.truth-chip strong {
+  color: var(--ink);
+  font-weight: 620;
+}
+
+.truth-chip.match {
+  border-color: var(--clear-line);
+  background: var(--clear-bg);
+}
+
+.truth-chip.match > svg {
+  color: var(--clear);
+}
+
+.section-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.section-row .section-label {
+  margin-top: 0;
+}
+
+.section-row .link-toggle {
+  margin-top: 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.panel-head .opacity {
+  flex: 0 1 250px;
+  min-width: 170px;
+}
+
+/* no heatmap yet, or the image was not classified */
+.opacity:has(input:disabled) {
+  opacity: 0.45;
+}
+
+.opacity input:disabled {
+  cursor: not-allowed;
 }
 
 .close-call {
@@ -2262,5 +2334,72 @@ table.data th.num {
   }
   .top3 .bar i {
     transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- short laptop screens */
+/* A 14-inch 1920x1080 screen at 150% leaves about 1280x590 for the page in a browser tab;
+   1366x768 at 100% leaves about 1366x640. Tighten the chrome so the scan, the suggestion and the
+   referral decision fit without scrolling. */
+@media (min-width: 821px) and (max-height: 780px) {
+  .topbar {
+    height: 52px;
+  }
+  .workspace {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+  .panel {
+    padding: 13px 14px;
+  }
+  .panel-head {
+    margin-bottom: 10px;
+  }
+  .monitor {
+    margin-top: 10px;
+    padding: 10px 12px;
+  }
+  .suggests {
+    padding-bottom: 12px;
+  }
+  .suggests-class {
+    font-size: 24px;
+  }
+  .banner {
+    margin-top: 12px;
+    padding: 10px 12px;
+  }
+  .section-row {
+    margin-top: 12px;
+  }
+  .top3 {
+    margin-top: 8px;
+    gap: 7px;
+  }
+  .plane-row {
+    margin-top: 12px;
+    padding: 7px 11px;
+  }
+  .report-block {
+    margin-top: 12px;
+  }
+  .samples,
+  .trace {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .trace li {
+    padding: 2px 0;
+  }
+  .dropzone {
+    padding: 16px 12px;
+  }
+  /* the monitor ends about 14 px above the bottom edge */
+  .screen {
+    width: min(calc(100% - 62px), calc(100vh - 256px));
+  }
+  /* in the steps view, two lines of explanation stay visible under the monitor */
+  .steps-mode .screen {
+    width: min(calc(100% - 62px), calc(100vh - 317px));
   }
 }

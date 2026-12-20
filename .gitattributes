@@ -8,6 +8,8 @@
 *.jpg binary
 *.jpeg binary
 *.dcm binary
+*.ico binary
+*.pdf binary
 *.onnx binary
 *.zip binary
 *.pdf binary
