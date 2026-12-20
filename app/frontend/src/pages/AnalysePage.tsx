@@ -817,7 +817,7 @@ function ResultPanel({
             </div>
           </div>
           {sample && <SampleTruth sample={sample} result={result} />}
-          <ReportActions id={result.id} />
+          <ReportActions key={`report-${result.id}`} id={result.id} />
         </>
       )}
 
@@ -881,8 +881,8 @@ function ResultPanel({
             </div>
           )}
 
-          <ReportActions id={result.id} />
-          <Assessment key={result.id} id={result.id} />
+          <ReportActions key={`report-${result.id}`} id={result.id} />
+          <Assessment key={`assess-${result.id}`} id={result.id} />
         </>
       )}
     </section>

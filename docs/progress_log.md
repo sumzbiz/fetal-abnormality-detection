@@ -471,3 +471,9 @@ and preprocess.py is not edited (its hash is the cache fingerprint stored with t
   logs migrated). The PDF test caught the "Plane type (model)" label wrapping in its 24 mm
   column; the label is now "Plane type" with "(54%, model)" in the value.
 - The release builder ships plane_type.onnx/.json and the two plane-type reports when present.
+- Bug found on review before the release tests: the patient-details form kept what was typed
+  when the next scan was analysed, so one patient's details could reach the next report. Fixed by
+  giving the form a fresh state per analysis. The first version of that fix reused the
+  assessment form's React key, which made the report block render twice after the next
+  re-render; the screenshot run caught it in Chrome and Edge, and the forms now have distinct
+  keys. A browser check confirms the form is empty after a new analysis.
