@@ -61,7 +61,7 @@ export default function AboutPage({ health }: { health: Health | null }) {
       <section className="section" style={{ marginTop: 8 }} aria-labelledby="h-pipe">
         <h2 id="h-pipe">What happens to a scan</h2>
         <p className="lede">
-          To watch these steps on your own image, analyse it and press Steps under the scan.
+          To watch these steps on your own image, analyse it and press Steps above the scan.
         </p>
         <ol className="flow">
           {pipeline.map((s) => (

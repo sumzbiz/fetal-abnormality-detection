@@ -31,14 +31,19 @@ with the items under "Send back".
    - [ ] Within a few seconds: "Model suggests Normal", a confidence ring, the top three
          classes, a heatmap and a green "No referral suggested by the model" box.
 5. Click the **Arachnoid cyst** sample.
-   - [ ] An amber "Refer to fetal medicine specialist" box.
-6. Click **Download report (PDF)**.
-   - [ ] A PDF with the scan, the heatmap, the result, the disclaimer and lines for the
-         clinician's name, signature and remarks.
+   - [ ] An amber "Refer to fetal medicine specialist" box, a "Plane" line (for example
+         Trans-thalamic) and a box giving the dataset's label for this sample.
+   - [ ] Click **Steps** above the scan, then the play button: five pictures follow, from the
+         uploaded image to the heatmap, each with a sentence under the scan.
+6. Click **Add patient details to the report**, type a made-up reference such as TEST-1, then
+   click **Download report (PDF)**.
+   - [ ] A PDF with the reference, the scan, the heatmap, the result, the disclaimer and lines
+         for the clinician's name, signature and remarks.
 7. Click the **Abdomen (not a brain view)** sample.
    - [ ] The app says it is not a fetal brain plane and does not classify it.
 8. Open **History**, **Model performance** and **About**.
    - [ ] Each page loads and nothing overlaps or is cut off at this laptop's screen size.
+   - [ ] The moon button at the top right switches to the dark theme and back.
 9. Copy the address into the other browser (Chrome or Edge) and repeat step 4.
    - [ ] It works in both.
 

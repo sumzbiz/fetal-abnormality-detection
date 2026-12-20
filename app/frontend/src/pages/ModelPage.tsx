@@ -160,8 +160,9 @@ function Headline({ t }: { t: Json }) {
             median with 4 CPU threads, 95th percentile {n(t.latency_full_pipeline?.threads_4?.p95_ms / 1000, 2)} s
           </div>
           <p className="figure-note">
-            Whole pipeline, from file to heatmap, measured during the test run. Target: under 2 s. To time the computer
-            you are using, run benchmark.bat in the app folder.
+            Whole pipeline, from file to heatmap, measured during the test run (before the plane-type model was added).
+            Target: under 2 s. To time the current version on the computer you are using, run benchmark.bat in the app
+            folder.
           </p>
         </div>
         <div className="figure">

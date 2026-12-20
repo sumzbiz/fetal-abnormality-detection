@@ -102,17 +102,17 @@ zip ran with the internet blocked. MB as Windows shows them (1 MB = 1,048,576 by
 
 | | FetalScanCheck.zip | FetalScanCheck_offline.zip |
 |---|---|---|
-| Zip size | 36.4 MB | 143.3 MB |
-| Extracted | 55.4 MB | 196.7 MB |
-| Disk space after the first start | 393.4 MB | 466.0 MB |
-| First start (sets up Python and the packages) | 31.9 s, with internet | 18.4 s, no internet |
-| Later starts | 8.3 s | 8.2 s |
-| One scan, whole pipeline (`benchmark.bat`, median, 2 threads) | 0.22 s | 0.22 s |
+| Zip size | 46.9 MB | 153.9 MB |
+| Extracted | 66.8 MB | 208.1 MB |
+| Disk space after the first start | 404.8 MB | 477.5 MB |
+| First start (sets up Python and the packages) | 22.2 s, with internet | 17.5 s, no internet |
+| Later starts | 7.8 s | 7.2 s |
+| One scan, whole pipeline (`benchmark.bat`, median, 2 threads) | 0.18 s | 0.17 s |
 
 The online first start downloaded 108.2 MB that uv lists in `logs\setup.log` (the Python 3.12
 archive and the larger packages; uv does not list the small ones), so on a slower connection it
 takes longer than here. If `tools\uv.exe` is missing, `start.bat` first installs uv with its
-official installer; that first start took 38.7 s. This laptop is faster than a typical low-spec
+official installer; that first start took 25.8 s. This laptop is faster than a typical low-spec
 one, so run `benchmark.bat` on the target machine.
 <!-- /release-measurements -->
 
