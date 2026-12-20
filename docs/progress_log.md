@@ -408,3 +408,29 @@ with a VOI window); errors; no torch import at runtime.
 - Not tested here: a real low-spec laptop, Windows SmartScreen on a downloaded zip (a zip made
   locally carries no download mark), and a computer without the Visual C++ Redistributable.
   These are on the checklist for Preethi's laptop.
+
+## 2026-12-20: v0.2 enhancements: plane type, step-by-step view, patient details
+
+Asked to "enhance and advance the project". Limits kept: the 16-class model and its test result
+are not changed (its test set was used once; testing a new model on it would break the rule),
+and preprocess.py is not edited (its hash is the cache fingerprint stored with the models).
+
+- New model, plane type: names the standard axial plane of an accepted scan (trans-thalamic,
+  trans-ventricular or trans-cerebellar). Each anomaly is judged on particular planes, so this
+  tells the clinician what the suggestion was based on. Data: FETAL_PLANES_DB's own plane labels
+  ("Other" brain images left out), the plane check's patient-level split and preprocessing cache:
+  train 694 / 226 / 297 images (414 patients), validation 120 / 50 / 57 (80 patients).
+  Rule fixed in the script before training (scripts/train_plane_type.py): MobileNetV3-Large,
+  three seeds, best validation macro-F1 per seed and then the best seed, temperature fitted on
+  validation, class-balanced draws.
+- Validation (reports/plane_type_val.json): seed 0 chosen; accuracy 85.9 %, macro-F1 0.849;
+  recall 93 % / 74 % / 81 %; most errors are trans-ventricular or trans-cerebellar images named
+  trans-thalamic. Temperature 2.21 lowered the calibration error from 0.111 to 0.063.
+- Exported to ONNX (scripts/export_plane_type.py, max logit difference 6e-6). A rehearsal of
+  scripts/evaluate_plane_type.py on validation reproduced the validation numbers through ONNX.
+  The test patients (FETAL_PLANES_DB's official test split) are evaluated once, next.
+- App: the plane type is optional (the app works without the model file), shown with the plane
+  check, written to the audit log (new columns added to older logs on start-up) and the PDF.
+  Each analysis also returns pictures of the preprocessing steps, drawn from masks the pipeline
+  already computes. The PDF has a patient section; details typed in the app are printed on that
+  copy only and never stored (sent by POST, not in the address).

@@ -102,8 +102,19 @@ def _png(data: bytes, size: float) -> Image:
     return Image(io.BytesIO(data), width=size, height=size)
 
 
-def build_report(record: dict, images: dict[str, bytes], version: dict) -> bytes:
-    """``record``: the audit row; ``images``: PNG bytes for 'scan' and 'overlay' (optional)."""
+PATIENT_FIELDS = [
+    ("patient_reference", "Patient reference"),
+    ("gestational_age", "Gestational age"),
+    ("scan_date", "Scan date"),
+    ("sonographer", "Sonographer"),
+]
+
+
+def build_report(
+    record: dict, images: dict[str, bytes], version: dict, details: dict | None = None
+) -> bytes:
+    """``record``: the audit row; ``images``: PNG bytes for 'scan' and 'overlay' (optional);
+    ``details``: optional patient details, printed only (empty fields stay blank for writing)."""
     s = _styles()
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
@@ -146,6 +157,27 @@ def build_report(record: dict, images: dict[str, bytes], version: dict) -> bytes
     )
     story += [head, Spacer(1, 5 * mm)]
 
+    details = details or {}
+    patient = [
+        [Paragraph(label, s["label"]), Paragraph(escape(details.get(key, "")), s["value"])]
+        for key, label in PATIENT_FIELDS
+    ]
+    pgrid = [patient[0] + patient[1], patient[2] + patient[3]]
+    pt = Table(pgrid, colWidths=[28 * mm, width / 2 - 28 * mm, 28 * mm, width / 2 - 28 * mm])
+    pt.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
+                ("LINEBELOW", (1, 0), (1, -1), 0.6, INK_2),
+                ("LINEBELOW", (3, 0), (3, -1), 0.6, INK_2),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ]
+        )
+    )
+    story += [Paragraph("Patient", s["h2"]), pt, Spacer(1, 5 * mm)]
+
     created = datetime.fromisoformat(record["created_at"])
     meta = [
         ("Report ID", record["id"]),
@@ -157,6 +189,13 @@ def build_report(record: dict, images: dict[str, bytes], version: dict) -> bytes
             f"{version.get('arch_display_name', '')} ({record.get('model_version', '')})",
         ),
         ("Plane check", "passed" if record["accepted"] else "not passed"),
+        (
+            "Plane type (model)",
+            f"{record['plane_type']} ({record['plane_type_probability']:.0%})"
+            if record.get("plane_type") and record.get("plane_type_probability") is not None
+            else "not named",
+        ),
+        ("App version", version.get("app_version", "")),
     ]
     # Paragraph parses XML-like markup, so text from the upload or the user is escaped.
     cells = [[Paragraph(k, s["label"]), Paragraph(escape(str(v)), s["value"])] for k, v in meta]

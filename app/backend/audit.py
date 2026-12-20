@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS predictions (
     model_version TEXT,
     plane_model_version TEXT,
     timings_json TEXT,
+    plane_type TEXT,
+    plane_type_probability REAL,
+    plane_type_model_version TEXT,
     clinician_decision TEXT,
     clinician_name TEXT,
     clinician_notes TEXT,
@@ -37,6 +40,12 @@ CREATE INDEX IF NOT EXISTS predictions_created ON predictions (created_at);
 """
 
 DECISIONS = {"agree", "disagree", "uncertain"}
+# Columns added after the first release; older audit logs get them on start-up.
+ADDED_COLUMNS = {
+    "plane_type": "TEXT",
+    "plane_type_probability": "REAL",
+    "plane_type_model_version": "TEXT",
+}
 
 
 class AuditLog:
@@ -46,6 +55,10 @@ class AuditLog:
         self._lock = threading.Lock()
         with self._connect() as db:
             db.executescript(SCHEMA)
+            have = {r["name"] for r in db.execute("PRAGMA table_info(predictions)")}
+            for name, kind in ADDED_COLUMNS.items():
+                if name not in have:
+                    db.execute(f"ALTER TABLE predictions ADD COLUMN {name} {kind}")
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10)

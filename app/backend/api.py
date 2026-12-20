@@ -67,9 +67,7 @@ async def predict(request: Request, file: Annotated[UploadFile, File()]) -> dict
         raise HTTPException(503, str(exc)) from exc
 
 
-@router.get("/report/{prediction_id}")
-def report(request: Request, prediction_id: str, download: bool = False) -> Response:
-    pdf = service(request).report_pdf(prediction_id)
+def _pdf_response(pdf: bytes | None, prediction_id: str, download: bool) -> Response:
     if pdf is None:
         raise HTTPException(404, "No analysis with this id.")
     disposition = "attachment" if download else "inline"
@@ -77,9 +75,33 @@ def report(request: Request, prediction_id: str, download: bool = False) -> Resp
         pdf,
         media_type="application/pdf",
         headers={
-            "Content-Disposition": f'{disposition}; filename="fetalscan-report-{prediction_id}.pdf"'
+            "Content-Disposition": f'{disposition}; filename="fetalscan-report-{prediction_id}.pdf"',
+            "Cache-Control": "no-store",
         },
     )
+
+
+@router.get("/report/{prediction_id}")
+def report(request: Request, prediction_id: str, download: bool = False) -> Response:
+    return _pdf_response(service(request).report_pdf(prediction_id), prediction_id, download)
+
+
+class ReportDetails(BaseModel):
+    """Optional patient details, printed on the report and never stored."""
+
+    patient_reference: str | None = Field(default=None, max_length=60)
+    gestational_age: str | None = Field(default=None, max_length=24)
+    scan_date: str | None = Field(default=None, max_length=24)
+    sonographer: str | None = Field(default=None, max_length=80)
+
+
+@router.post("/report/{prediction_id}")
+def report_with_details(
+    request: Request, prediction_id: str, body: ReportDetails, download: bool = False
+) -> Response:
+    details = {k: v.strip() for k, v in body.model_dump().items() if v and v.strip()}
+    pdf = service(request).report_pdf(prediction_id, details)
+    return _pdf_response(pdf, prediction_id, download)
 
 
 class Decision(BaseModel):

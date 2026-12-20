@@ -26,8 +26,8 @@ class ModelsMissing(RuntimeError):
     pass
 
 
-def _data_url(png: bytes) -> str | None:
-    return "data:image/png;base64," + base64.b64encode(png).decode("ascii") if png else None
+def _data_url(data: bytes, mime: str = "image/png") -> str | None:
+    return f"data:{mime};base64," + base64.b64encode(data).decode("ascii") if data else None
 
 
 def _read_json(path: Path) -> dict | None:
@@ -78,6 +78,7 @@ class Service:
             "arch": p.meta["arch"],
             "arch_display_name": p.meta.get("arch_display_name", p.meta["arch"]),
             "plane_check_version": p.plane_meta["model_version"],
+            "plane_type_version": (p.plane_type_meta or {}).get("model_version"),
             "temperature": p.temperature,
             "referral_threshold": p.threshold,
             "plane_threshold": p.plane_threshold,
@@ -114,6 +115,13 @@ class Service:
             "model_version": version["model_version"],
             "plane_model_version": version["plane_check_version"],
             "timings_json": json.dumps(analysis.timings_ms),
+            "plane_type": analysis.plane_type[0].display_name if analysis.plane_type else None,
+            "plane_type_probability": (
+                analysis.plane_type[0].probability if analysis.plane_type else None
+            ),
+            "plane_type_model_version": (
+                version["plane_type_version"] if analysis.plane_type else None
+            ),
         }
         self.audit.record(record)
         if self.settings.store_uploads:
@@ -148,6 +156,17 @@ class Service:
                 for c in a.scores
             ],
             "referral": a.referral.to_dict() if a.referral else None,
+            "plane_type": [
+                {"folder": p.folder, "display_name": p.display_name, "probability": p.probability}
+                for p in a.plane_type
+            ]
+            or None,
+            "pipeline": {
+                "images": {k: _data_url(v, "image/jpeg") for k, v in a.stages.items()},
+                "stats": a.stage_stats,
+            }
+            if a.stages
+            else None,
             "images": {
                 "scan": _data_url(a.image_png),
                 "heatmap": _data_url(a.heatmap_png),
@@ -161,17 +180,20 @@ class Service:
                 "display_name": version["arch_display_name"],
                 "temperature": version["temperature"],
                 "referral_threshold": version["referral_threshold"],
+                "plane_type_version": version["plane_type_version"],
             },
             "disclaimer": DISCLAIMER,
         }
 
     # -- reports, decisions, history ------------------------------------------------------------
-    def report_pdf(self, pid: str) -> bytes | None:
+    def report_pdf(self, pid: str, details: dict | None = None) -> bytes | None:
+        """The PDF for one analysis. ``details`` (patient reference, gestational age, scan date,
+        sonographer) are printed on this copy only and never stored."""
         record = self.audit.get(pid)
         if record is None:
             return None
         images = self._recent.get(pid, {})
-        return build_report(record, images, self.version())
+        return build_report(record, images, self.version(), details)
 
     def decide(self, pid: str, decision: str, name: str | None, notes: str | None) -> dict | None:
         return self.audit.set_decision(pid, decision, name, notes)
@@ -193,6 +215,8 @@ class Service:
             "calibration": _read_json(r / "calibration.json"),
             "threshold": _read_json(r / "referral_threshold.json"),
             "plane_check": _read_json(r / "plane_check_val.json"),
+            "plane_type_val": _read_json(r / "plane_type_val.json"),
+            "plane_type_test": _read_json(r / "plane_type_test.json"),
             "latency": _read_json(r / "latency_candidates.json"),
             "dataset": _read_json(r / "data_summary.json"),
             "plane_dataset": _read_json(r / "plane_check_data_summary.json"),
