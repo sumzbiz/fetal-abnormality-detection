@@ -1,9 +1,9 @@
 {
   "produced_by": "scripts/test_release.py",
-  "date": "2026-12-20T11:47:23",
+  "date": "2026-12-20T11:52:15",
   "zip": "FetalScanCheck.zip",
   "zip_mb": 46.9,
-  "folder": "E:\\preethi\\fetal-abnormality-detection\\.cache\\release test\\online run 114723\\FetalScanCheck",
+  "folder": "E:\\preethi\\fetal-abnormality-detection\\.cache\\release test\\online run 115215\\FetalScanCheck",
   "path_has_spaces": true,
   "path_env": "C:\\Windows\\System32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
   "internet_blocked": false,
@@ -13,17 +13,17 @@
   "mb_unit": "1 MB = 1,048,576 bytes",
   "first_start": {
     "exit_code": 0,
-    "seconds": 22.2,
+    "seconds": 21.4,
     "downloads_listed_by_uv": {
       "files": {
         "cpython-3.12.16-windows-x86_64-none (download)": 21.4,
-        "opencv-python-headless": 45.6,
-        "reportlab": 1.9,
-        "onnxruntime": 15.9,
         "pydicom": 2.3,
-        "pillow": 6.9,
         "numpy": 12.0,
-        "pydantic-core": 2.2
+        "opencv-python-headless": 45.6,
+        "pydantic-core": 2.2,
+        "pillow": 6.9,
+        "reportlab": 1.9,
+        "onnxruntime": 15.9
       },
       "total_mb": 108.2
     }
@@ -37,7 +37,7 @@
     "file": "test-scan-01.jpg",
     "accepted": true,
     "suggestion": "Normal",
-    "seconds": 0.5
+    "seconds": 0.42
   },
   "report_pdf_bytes": 406742,
   "uv_present_after_start": true,
@@ -47,11 +47,11 @@
   },
   "second_start": {
     "exit_code": 0,
-    "seconds": 7.8
+    "seconds": 7.9
   },
   "benchmark": {
     "exit_code": 0,
-    "text": "FetalScan Check speed test, 20 Dec 2026 11:47\nComputer: Windows-11-10.0.26300-SP0, AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD, 16 logical CPUs\nImages: 7 (each analysed 5 times after one warm-up)\n2 threads: median 0.18 s, 95th percentile 0.21 s per scan\n4 threads: median 0.19 s, 95th percentile 0.24 s per scan\nTarget: under 2 seconds per scan.\n"
+    "text": "FetalScan Check speed test, 20 Dec 2026 11:52\nComputer: Windows-11-10.0.26300-SP0, AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD, 16 logical CPUs\nImages: 7 (each analysed 5 times after one warm-up)\n2 threads: median 0.19 s, 95th percentile 0.20 s per scan\n4 threads: median 0.19 s, 95th percentile 0.25 s per scan\nTarget: under 2 seconds per scan.\n"
   },
   "installed_mb": {
     "note": "hard-linked files counted once; each part counted on its own",
