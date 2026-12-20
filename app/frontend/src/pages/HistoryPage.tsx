@@ -165,7 +165,16 @@ function Row({ r }: { r: HistoryItem }) {
           SHA-256 {r.file_sha256.slice(0, 12)}…
         </div>
       </td>
-      <td>{r.accepted ? r.top_display_name : <span className="muted">Not classified</span>}</td>
+      <td>
+        {r.accepted ? (
+          <>
+            {r.top_display_name}
+            {r.plane_type && <div className="file-meta">{r.plane_type} plane</div>}
+          </>
+        ) : (
+          <span className="muted">Not classified</span>
+        )}
+      </td>
       <td className="num">{r.accepted ? pct(r.top_probability) : "–"}</td>
       <td>
         {!r.accepted ? (

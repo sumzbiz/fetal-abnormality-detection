@@ -33,6 +33,8 @@ DIST = REPO_ROOT / "dist"
 NAME = "FetalScanCheck"
 RELEASE_MODELS = REPO_ROOT / "models" / "release"
 MODEL_FILES = ["classifier.onnx", "classifier.json", "plane_check.onnx", "plane_check.json"]
+# The app runs without the plane-type model; it is shipped when it has been exported.
+OPTIONAL_MODEL_FILES = ["plane_type.onnx", "plane_type.json"]
 BACKEND_FILES = [
     "__init__.py",
     "api.py",
@@ -64,6 +66,8 @@ REPORTS = [
     "latency_candidates.json",
     "data_summary.json",
     "plane_check_data_summary.json",
+    "plane_type_val.json",
+    "plane_type_test.json",
 ]
 UV_NOTE = """uv.exe is uv by Astral Software Inc., https://github.com/astral-sh/uv
 It is dual-licensed under the MIT licence and the Apache License 2.0; see
@@ -112,17 +116,24 @@ def managed_python(uv: Path, version: str) -> Path:
     sys.exit(f"No uv-managed CPython {version} found (run: uv python install {version})")
 
 
+def shipped_model_files() -> list[str]:
+    optional = [f for f in OPTIONAL_MODEL_FILES if (RELEASE_MODELS / f).is_file()]
+    return MODEL_FILES + (optional if len(optional) == len(OPTIONAL_MODEL_FILES) else [])
+
+
 def check_inputs(allow_uncalibrated: bool) -> dict:
     missing = [f for f in MODEL_FILES if not (RELEASE_MODELS / f).is_file()]
     if missing:
         sys.exit(f"models/release is missing {missing}; run export_onnx.py first")
+    if len(shipped_model_files()) == len(MODEL_FILES):
+        print("note: no plane-type model (scripts/export_plane_type.py); shipping without it")
     meta = read_json(RELEASE_MODELS / "classifier.json")
     if not (meta.get("calibrated") and meta.get("threshold_chosen")) and not allow_uncalibrated:
         sys.exit("classifier.json is not calibrated or has no referral threshold yet")
     static = REPO_ROOT / "app" / "backend" / "static" / "index.html"
     if not static.is_file():
         sys.exit("The web interface is not built: cd app/frontend && npm run build")
-    for name in MODEL_FILES:
+    for name in shipped_model_files():
         if name.endswith(".onnx"):
             j = read_json(RELEASE_MODELS / name.replace(".onnx", ".json"))
             digest = hashlib.sha256((RELEASE_MODELS / name).read_bytes()).hexdigest()
@@ -155,7 +166,7 @@ def stage(target: Path, uv: Path, meta: dict) -> None:
         shutil.copy2(REPO_ROOT / "src" / "fetalscan" / name, target / "fetalscan" / name)
 
     (target / "models").mkdir()
-    for name in MODEL_FILES:
+    for name in shipped_model_files():
         shutil.copy2(RELEASE_MODELS / name, target / "models" / name)
 
     (target / "reports").mkdir()
@@ -193,6 +204,11 @@ def stage(target: Path, uv: Path, meta: dict) -> None:
             "app_version": __version__,
             "model_version": meta["model_version"],
             "plane_check_version": read_json(RELEASE_MODELS / "plane_check.json")["model_version"],
+            "plane_type_version": (
+                read_json(RELEASE_MODELS / "plane_type.json")["model_version"]
+                if "plane_type.json" in shipped_model_files()
+                else None
+            ),
             "python": version,
             "git_commit": commit,
             "git_dirty": dirty,

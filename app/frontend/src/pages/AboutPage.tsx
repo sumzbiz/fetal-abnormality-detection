@@ -35,6 +35,16 @@ const PIPELINE: { title: string; text: string; model?: boolean }[] = [
 ];
 
 export default function AboutPage({ health }: { health: Health | null }) {
+  const pipeline = health?.plane_type_version
+    ? PIPELINE.map((s) =>
+        s.title === "Check the plane"
+          ? {
+              ...s,
+              text: "A second network confirms an axial brain view and rejects anything else; a third names the plane: trans-thalamic, trans-ventricular or trans-cerebellar.",
+            }
+          : s,
+      )
+    : PIPELINE;
   return (
     <div className="page">
       <div className="page-head">
@@ -50,8 +60,11 @@ export default function AboutPage({ health }: { health: Health | null }) {
 
       <section className="section" style={{ marginTop: 8 }} aria-labelledby="h-pipe">
         <h2 id="h-pipe">What happens to a scan</h2>
+        <p className="lede">
+          To watch these steps on your own image, analyse it and press Steps under the scan.
+        </p>
         <ol className="flow">
-          {PIPELINE.map((s) => (
+          {pipeline.map((s) => (
             <li key={s.title} className={s.model ? "model" : undefined}>
               <h3>{s.title}</h3>
               <p>{s.text}</p>
@@ -145,7 +158,7 @@ export default function AboutPage({ health }: { health: Health | null }) {
           <p className="licence">
             <strong>FETAL_PLANES_DB: Common maternal-fetal ultrasound images</strong>, Burgos-Artizzu et al., Scientific
             Reports 10, 10200 (2020), Zenodo doi:10.5281/zenodo.3904280, licensed under CC BY 4.0. Used to train and test
-            the brain-plane check.
+            the brain-plane check{health?.plane_type_version ? " and the plane-type model" : ""}.
           </p>
           <p>
             Images were not changed beyond the preprocessing described above. Both licences require this attribution.
@@ -167,7 +180,8 @@ export default function AboutPage({ health }: { health: Health | null }) {
           </p>
           {health?.model_version && (
             <p className="small num">
-              Classifier {health.model_version}. Plane check {health.plane_check_version}. App {health.app_version}.
+              Classifier {health.model_version}. Plane check {health.plane_check_version}.
+              {health.plane_type_version ? ` Plane type ${health.plane_type_version}.` : ""} App {health.app_version}.
             </p>
           )}
         </div>

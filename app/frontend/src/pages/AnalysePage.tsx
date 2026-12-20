@@ -2,6 +2,11 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Compass,
   Download,
   ExternalLink,
   FileImage,
@@ -9,7 +14,10 @@ import {
   HelpCircle,
   Info,
   Layers,
+  ListOrdered,
   Lock,
+  Pause,
+  Play,
   RefreshCcw,
   SplitSquareHorizontal,
   ThumbsDown,
@@ -27,12 +35,14 @@ import {
   type Decision,
   type Health,
   type Prediction,
+  type ReportDetails,
   type Sample,
+  type Score,
 } from "../api";
 import { useToast } from "../components/Toast";
 
 type Phase = "idle" | "ready" | "working" | "done" | "error";
-type View = "scan" | "heatmap" | "split";
+type View = "scan" | "heatmap" | "split" | "steps";
 
 const ACCEPT = ".jpg,.jpeg,.png,.dcm,.dicom,.bmp,.tif,.tiff,.webp,image/*,application/dicom";
 
@@ -40,6 +50,7 @@ const STEPS: { key: string; label: string }[] = [
   { key: "decode", label: "Read the image" },
   { key: "preprocess", label: "Find and clean the scan area" },
   { key: "plane_check", label: "Check it is a fetal brain plane" },
+  { key: "plane_type", label: "Name the plane" },
   { key: "classify", label: "Classify and calibrate" },
   { key: "explain", label: "Build the heatmap" },
   { key: "refer", label: "Apply the referral rule" },
@@ -76,6 +87,7 @@ export default function AnalysePage({ health }: { health: Health | null }) {
   const [opacity, setOpacity] = useState(0.7);
   const [split, setSplit] = useState(50);
   const [samples, setSamples] = useState<Sample[]>([]);
+  const [sample, setSample] = useState<Sample | null>(null);
 
   useEffect(() => {
     api.samples().then((r) => setSamples(r.samples)).catch(() => setSamples([]));
@@ -91,8 +103,9 @@ export default function AnalysePage({ health }: { health: Health | null }) {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const choose = useCallback((f: File) => {
+  const choose = useCallback((f: File, fromSample: Sample | null = null) => {
     setFile(f);
+    setSample(fromSample);
     setResult(null);
     setError(null);
     setPhase("ready");
@@ -130,7 +143,7 @@ export default function AnalysePage({ health }: { health: Health | null }) {
   const trySample = async (s: Sample) => {
     try {
       const f = await api.sampleFile(s);
-      choose(f);
+      choose(f, s);
       analyse(f);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load the sample.");
@@ -147,7 +160,8 @@ export default function AnalysePage({ health }: { health: Health | null }) {
         result={result}
         samples={samples}
         maxMb={health?.max_upload_mb ?? 20}
-        onChoose={choose}
+        showPlaneType={Boolean(health?.plane_type_version)}
+        onChoose={(f) => choose(f)}
         onAnalyse={() => analyse()}
         onSample={trySample}
       />
@@ -163,7 +177,7 @@ export default function AnalysePage({ health }: { health: Health | null }) {
         setSplit={setSplit}
         modelName={health?.arch_display_name}
       />
-      <ResultPanel phase={phase} result={result} error={error} health={health} />
+      <ResultPanel phase={phase} result={result} error={error} health={health} sample={sample} />
     </div>
   );
 }
@@ -177,11 +191,12 @@ function UploadPanel(props: {
   result: Prediction | null;
   samples: Sample[];
   maxMb: number;
+  showPlaneType: boolean;
   onChoose: (f: File) => void;
   onAnalyse: () => void;
   onSample: (s: Sample) => void;
 }) {
-  const { file, preview, phase, result, samples, maxMb, onChoose, onAnalyse, onSample } = props;
+  const { file, preview, phase, result, samples, maxMb, showPlaneType, onChoose, onAnalyse, onSample } = props;
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -294,24 +309,34 @@ function UploadPanel(props: {
         </div>
       )}
 
-      <PipelineTrace phase={phase} result={result} />
+      <PipelineTrace phase={phase} result={result} showPlaneType={showPlaneType} />
     </section>
   );
 }
 
-function PipelineTrace({ phase, result }: { phase: Phase; result: Prediction | null }) {
+function PipelineTrace({
+  phase,
+  result,
+  showPlaneType,
+}: {
+  phase: Phase;
+  result: Prediction | null;
+  showPlaneType: boolean;
+}) {
   const t = result?.timings_ms ?? {};
+  const named = showPlaneType || t.plane_type !== undefined;
+  const steps = STEPS.filter((s) => s.key !== "plane_type" || named);
   const rejectedAt = result && !result.accepted ? (t.plane_check !== undefined ? "plane_check" : "decode") : null;
   const total = Object.values(t).reduce((a, b) => a + b, 0);
   return (
     <div className="trace" aria-live="polite">
       <h3>What happens to the scan</h3>
       <ol>
-        {STEPS.map((s, i) => {
+        {steps.map((s, i) => {
           let state = "";
           let ms: string | null = null;
           if (result) {
-            const rejIndex = rejectedAt ? STEPS.findIndex((x) => x.key === rejectedAt) : -1;
+            const rejIndex = rejectedAt ? steps.findIndex((x) => x.key === rejectedAt) : -1;
             if (rejectedAt && i > rejIndex) state = "skipped";
             else if (rejectedAt && i === rejIndex) state = "failed";
             else state = "done";
@@ -357,11 +382,38 @@ function ViewerPanel(props: {
   const { phase, preview, result, view, setView, opacity, setOpacity, split, setSplit, modelName } = props;
   const hasHeat = Boolean(result?.accepted && result.images.heatmap);
   const scan = result?.images.scan ?? null;
-  const showHeat = hasHeat && view !== "scan";
+  const showHeat = hasHeat && (view === "heatmap" || view === "split");
   const plane = result?.plane_check.brain_probability;
+  const planeType = result?.accepted ? result.plane_type?.[0] : undefined;
+  const steps = useMemo(() => (result?.pipeline ? stepsFor(result) : []), [result]);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const inSteps = view === "steps" && steps.length > 0 && phase !== "working";
+
+  useEffect(() => {
+    setStepIndex(0);
+    setPlaying(false);
+  }, [result?.id]);
+
+  // Play through the steps once, one every 1.8 s, when asked to.
+  useEffect(() => {
+    if (!playing) return;
+    if (stepIndex >= steps.length - 1) {
+      setPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setStepIndex((i) => i + 1), 1800);
+    return () => window.clearTimeout(timer);
+  }, [playing, stepIndex, steps.length]);
+
+  const go = (i: number) => {
+    setPlaying(false);
+    setStepIndex(Math.max(0, Math.min(steps.length - 1, i)));
+  };
+  const current = inSteps ? steps[Math.min(stepIndex, steps.length - 1)] : null;
 
   return (
-    <section className="panel" aria-labelledby="viewer-title">
+    <section className={`panel${current ? " steps-mode" : ""}`} aria-labelledby="viewer-title">
       <div className="panel-head">
         <span className={`step ${result ? "done" : ""}`} aria-hidden="true">
           {result ? <Check size={14} /> : 2}
@@ -380,8 +432,20 @@ function ViewerPanel(props: {
           <button aria-pressed={view === "split"} onClick={() => setView("split")} disabled={!hasHeat}>
             <SplitSquareHorizontal size={14} aria-hidden="true" /> Compare
           </button>
+          <button
+            aria-pressed={view === "steps"}
+            onClick={() => {
+              setView("steps");
+              setStepIndex(0);
+              setPlaying(false);
+            }}
+            disabled={!steps.length}
+            title="See each step the app took with this image"
+          >
+            <ListOrdered size={14} aria-hidden="true" /> Steps
+          </button>
         </div>
-        <label className="opacity">
+        <label className="opacity" style={current ? { visibility: "hidden" } : undefined}>
           <span>Heatmap</span>
           <input
             type="range"
@@ -413,9 +477,15 @@ function ViewerPanel(props: {
                   : "waiting"}
             </strong>
           </span>
-          <span>
-            Model <strong>{result?.model.display_name ?? modelName ?? "…"}</strong>
-          </span>
+          {planeType ? (
+            <span title="Named by the plane-type model">
+              Plane <strong>{planeType.display_name.toLowerCase()} {pct(planeType.probability)}</strong>
+            </span>
+          ) : (
+            <span>
+              Model <strong>{result?.model.display_name ?? modelName ?? "…"}</strong>
+            </span>
+          )}
         </div>
 
         <div className="monitor-body">
@@ -429,7 +499,10 @@ function ViewerPanel(props: {
               <div className="working-label">Analysing on this computer…</div>
             </>
           )}
-          {phase !== "working" && scan && (
+          {current && (
+            <img key={current.key} className="layer step-image" src={current.src} alt={current.alt} />
+          )}
+          {phase !== "working" && scan && !current && (
             <>
               <img className="layer" src={scan} alt="Scan area used by the model, after cropping and clean-up" />
               {showHeat && view === "heatmap" && (
@@ -486,6 +559,48 @@ function ViewerPanel(props: {
         </span>
         </div>
 
+        {current ? (
+          <div className="readouts bottom steps-bar">
+            <div className="step-chips" role="group" aria-label="Steps">
+              {steps.map((s, i) => (
+                <button
+                  key={s.key}
+                  aria-pressed={i === stepIndex}
+                  aria-label={`Step ${i + 1}: ${s.title}`}
+                  title={s.title}
+                  onClick={() => go(i)}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <span className="step-title">{current.title}</span>
+            </div>
+            <div className="step-controls">
+              <button onClick={() => go(stepIndex - 1)} disabled={stepIndex === 0} aria-label="Previous step">
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
+              <button
+                onClick={() => {
+                  if (playing) setPlaying(false);
+                  else {
+                    if (stepIndex >= steps.length - 1) setStepIndex(0);
+                    setPlaying(true);
+                  }
+                }}
+                aria-label={playing ? "Pause" : "Play through the steps"}
+              >
+                {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+              </button>
+              <button
+                onClick={() => go(stepIndex + 1)}
+                disabled={stepIndex >= steps.length - 1}
+                aria-label="Next step"
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        ) : (
         <div className="readouts bottom">
           <span>
             {showHeat ? (
@@ -506,9 +621,88 @@ function ViewerPanel(props: {
             </span>
           )}
         </div>
+        )}
       </div>
+      {current && (
+        <p className="steps-note" aria-live="polite">
+          <strong>
+            {stepIndex + 1}. {current.title}.
+          </strong>{" "}
+          {current.caption}
+        </p>
+      )}
     </section>
   );
+}
+
+type Step = { key: string; title: string; caption: string; src: string; alt: string };
+
+function share(v: number): string {
+  if (v <= 0) return "0%";
+  return v < 0.001 ? "under 0.1%" : pct(v, v < 0.1 ? 1 : 0);
+}
+
+/** The pictures of each processing step, with what happened in that step. */
+function stepsFor(r: Prediction): Step[] {
+  const p = r.pipeline!;
+  const st = p.stats;
+  const out: Step[] = [];
+  if (p.images.original)
+    out.push({
+      key: "original",
+      title: "Your image",
+      src: p.images.original,
+      alt: "The uploaded image in greyscale",
+      caption: `The upload as the app reads it: ${st.original_width} × ${st.original_height} pixels, turned to greyscale.`,
+    });
+  if (p.images.found) {
+    const marks = [
+      st.text_share_of_scan > 0
+        ? `Cyan: text strokes blanked (${share(st.text_share_of_scan)} of the scan area).`
+        : "No text strokes inside the scan area.",
+      st.colour_share_of_scan > 0
+        ? `Amber: coloured marks such as calipers filled in (${share(st.colour_share_of_scan)}).`
+        : "No coloured marks.",
+    ].join(" ");
+    out.push({
+      key: "found",
+      title: "Scan area found",
+      src: p.images.found,
+      alt: "The ultrasound sector outlined in blue, with the crop and any removed marks",
+      caption: `Blue outline: the ultrasound sector, ${share(st.scan_area_share)} of the image; the rest is ignored. Dashed box: the crop. ${marks}`,
+    });
+  }
+  if (r.images.scan)
+    out.push({
+      key: "clean",
+      title: "Cleaned and cropped",
+      src: r.images.scan,
+      alt: "The scan area after cropping and clean-up",
+      caption: "Everything outside the sector set to black, the marks removed and the crop padded to a square.",
+    });
+  if (p.images.model_input) {
+    const n = st.model_input_size;
+    const models = r.plane_type ? "the plane check, the plane-type model and the classifier" : "the plane check and the classifier";
+    const stop = r.accepted
+      ? ""
+      : ` The plane check found no axial brain view here (${pct(r.plane_check.brain_probability, 1)} likelihood, needs ${pct(r.plane_check.threshold, 1)}), so the analysis stopped.`;
+    out.push({
+      key: "input",
+      title: "What the networks see",
+      src: p.images.model_input,
+      alt: `The ${n} by ${n} pixel picture given to the networks`,
+      caption: `${n} × ${n} pixels, shown enlarged: the input to ${models}.${stop}`,
+    });
+  }
+  if (r.accepted && r.images.overlay)
+    out.push({
+      key: "heat",
+      title: "Where it looked",
+      src: r.images.overlay,
+      alt: `Heatmap for ${r.suggestion?.display_name}`,
+      caption: `Class activation map for ${r.suggestion?.display_name}: warmer colours had more influence on the suggestion. It shows where the model looked, not why.`,
+    });
+  return out;
 }
 
 function EmptyFan() {
@@ -530,13 +724,18 @@ function ResultPanel({
   result,
   error,
   health,
+  sample,
 }: {
   phase: Phase;
   result: Prediction | null;
   error: string | null;
   health: Health | null;
+  sample: Sample | null;
 }) {
   const threshold = result?.model.referral_threshold ?? health?.referral_threshold;
+  const planeType = result?.accepted ? result.plane_type?.[0] : undefined;
+  const top3 = result?.top3 ?? [];
+  const close = top3.length > 1 && top3[0].probability - top3[1].probability < 0.1;
   return (
     <section className="panel result-panel" aria-labelledby="result-title" aria-live="polite">
       <div className="panel-head">
@@ -617,6 +816,7 @@ function ResultPanel({
               )}
             </div>
           </div>
+          {sample && <SampleTruth sample={sample} result={result} />}
           <ReportActions id={result.id} />
         </>
       )}
@@ -631,6 +831,23 @@ function ResultPanel({
             <ConfidenceRing value={result.suggestion.probability} />
           </div>
 
+          {sample && <SampleTruth sample={sample} result={result} />}
+
+          {planeType && (
+            <div className="plane-row">
+              <Compass size={16} aria-hidden="true" />
+              <span className="plane-label">Plane</span>
+              <strong>{planeType.display_name}</strong>
+              <span className="num">{pct(planeType.probability)}</span>
+              {health?.plane_type_test_accuracy != null && (
+                <span className="plane-note">
+                  Named by a second model, right on {pct(health.plane_type_test_accuracy)} of its test images
+                  (FETAL_PLANES_DB)
+                </span>
+              )}
+            </div>
+          )}
+
           <div className="section-label">Top three</div>
           <ol className="top3">
             {result.top3.map((s) => (
@@ -643,6 +860,12 @@ function ResultPanel({
               </li>
             ))}
           </ol>
+          {close && (
+            <p className="close-call">
+              Close call: {top3[1].display_name} is within 10 percentage points of {top3[0].display_name}.
+            </p>
+          )}
+          <AllScores scores={result.scores} />
 
           {result.referral && (
             <div className={`banner ${result.referral.refer ? "refer" : "clear"}`}>
@@ -663,6 +886,54 @@ function ResultPanel({
         </>
       )}
     </section>
+  );
+}
+
+function SampleTruth({ sample, result }: { sample: Sample; result: Prediction }) {
+  const label = sample.label.toLowerCase();
+  const match = result.accepted
+    ? result.suggestion?.display_name.toLowerCase() === label
+    : sample.kind === "other";
+  return (
+    <div className={`truth ${match ? "match" : "differs"}`}>
+      {match ? <CheckCircle2 size={16} aria-hidden="true" /> : <Info size={16} aria-hidden="true" />}
+      <span>
+        Dataset label for this sample: <strong>{sample.label}</strong>.{" "}
+        {result.accepted
+          ? match
+            ? "The suggestion matches."
+            : "The suggestion differs."
+          : match
+            ? "Rejecting it is the expected result."
+            : "It should have been accepted."}
+      </span>
+    </div>
+  );
+}
+
+function AllScores({ scores }: { scores: Score[] }) {
+  const [open, setOpen] = useState(false);
+  if (scores.length <= 3) return null;
+  return (
+    <div className="all-scores">
+      <button className="link-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <ChevronDown size={15} aria-hidden="true" className="chev" />
+        {open ? "Hide the other scores" : `Show all ${scores.length} scores`}
+      </button>
+      {open && (
+        <ol className="score-list">
+          {scores.map((s) => (
+            <li key={s.folder}>
+              <span>{s.display_name}</span>
+              <span className="bar" aria-hidden="true">
+                <i style={{ width: `${Math.max(0.5, s.probability * 100)}%` }} />
+              </span>
+              <span className="num">{pct(s.probability, 1)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
   );
 }
 
@@ -695,17 +966,110 @@ function ConfidenceRing({ value }: { value: number }) {
   );
 }
 
+const PATIENT_FIELDS: { key: keyof ReportDetails; label: string; type?: string; max: number; hint?: string }[] = [
+  { key: "patient_reference", label: "Patient reference", max: 60 },
+  { key: "gestational_age", label: "Gestational age", max: 24, hint: "e.g. 21+4 weeks" },
+  { key: "scan_date", label: "Scan date", type: "date", max: 24 },
+  { key: "sonographer", label: "Sonographer", max: 80 },
+];
+
 function ReportActions({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  const [details, setDetails] = useState<ReportDetails>({});
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const hasDetails = Object.values(details).some((v) => v && v.trim());
+
+  const withPdf = async (use: (url: string) => void, onFail?: () => void) => {
+    setBusy(true);
+    setErr(null);
+    try {
+      const url = URL.createObjectURL(await api.reportWithDetails(id, details));
+      use(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 120_000);
+    } catch (e) {
+      onFail?.();
+      setErr(e instanceof Error ? e.message : "Could not make the report.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const download = () =>
+    withPdf((url) => {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fetalscan-report-${id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  const openTab = () => {
+    const w = window.open("", "_blank"); // opened during the click, so it is not blocked
+    withPdf(
+      (url) => {
+        if (w) w.location.href = url;
+      },
+      () => w?.close(),
+    );
+  };
+
   return (
-    <div className="report-actions">
-      <a className="btn btn-primary" href={api.reportUrl(id, true)} download>
-        <Download size={16} aria-hidden="true" />
-        Download report (PDF)
-      </a>
-      <a className="btn btn-secondary" href={api.reportUrl(id)} target="_blank" rel="noreferrer" title="Open the report in a new tab">
-        <ExternalLink size={16} aria-hidden="true" />
-        Open
-      </a>
+    <div className="report-block">
+      <div className="report-actions">
+        {hasDetails ? (
+          <>
+            <button className="btn btn-primary" onClick={download} disabled={busy}>
+              <Download size={16} aria-hidden="true" />
+              {busy ? "Preparing…" : "Download report (PDF)"}
+            </button>
+            <button className="btn btn-secondary" onClick={openTab} disabled={busy} title="Open the report in a new tab">
+              <ExternalLink size={16} aria-hidden="true" />
+              Open
+            </button>
+          </>
+        ) : (
+          <>
+            <a className="btn btn-primary" href={api.reportUrl(id, true)} download>
+              <Download size={16} aria-hidden="true" />
+              Download report (PDF)
+            </a>
+            <a className="btn btn-secondary" href={api.reportUrl(id)} target="_blank" rel="noreferrer" title="Open the report in a new tab">
+              <ExternalLink size={16} aria-hidden="true" />
+              Open
+            </a>
+          </>
+        )}
+      </div>
+      <button className="link-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <ClipboardList size={15} aria-hidden="true" />
+        {hasDetails ? "Patient details added to the report" : "Add patient details to the report"}
+        <ChevronDown size={15} aria-hidden="true" className="chev" />
+      </button>
+      {open && (
+        <div className="patient-fields">
+          {PATIENT_FIELDS.map((f) => (
+            <label key={f.key} className="field">
+              {f.label}
+              <input
+                type={f.type ?? "text"}
+                value={details[f.key] ?? ""}
+                maxLength={f.max}
+                placeholder={f.hint}
+                autoComplete="off"
+                onChange={(e) => setDetails((d) => ({ ...d, [f.key]: e.target.value }))}
+              />
+            </label>
+          ))}
+          <p className="patient-note">
+            <Lock size={13} aria-hidden="true" /> Printed on this PDF only. The app does not save these details.
+          </p>
+        </div>
+      )}
+      {err && (
+        <p className="small" style={{ color: "var(--danger)" }}>
+          {err}
+        </p>
+      )}
     </div>
   );
 }

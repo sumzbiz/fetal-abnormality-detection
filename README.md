@@ -6,6 +6,8 @@ Science, Sri Krishna Arts and Science College, Coimbatore. Preethi D (24BDS042, 
 **FetalScan Check** looks at one axial fetal brain ultrasound image and:
 
 1. checks that it is an axial fetal brain plane, and rejects anything else with a clear message;
+   another small network then names the plane (trans-thalamic, trans-ventricular or
+   trans-cerebellar);
 2. cleans the scan area (finds the ultrasound sector, blanks burned-in text, removes coloured
    calipers, crops and resizes to 224 x 224);
 3. suggests one of 16 classes (normal and 15 brain anomalies) with a calibrated confidence and the
@@ -14,6 +16,11 @@ Science, Sri Krishna Arts and Science College, Coimbatore. Preethi D (24BDS042, 
 5. advises referral to a fetal medicine specialist if the top class is not normal, or if "normal"
    comes with a confidence below a threshold chosen on validation data;
 6. writes a PDF report and an audit-log entry that keeps the file's SHA-256 hash, never the image.
+
+The interface also replays each processing step on the uploaded image (upload, scan area found,
+cleaned and cropped, network input, heatmap), lists all 16 scores with a note when the top two
+are close, shows the dataset's own label next to the result for the demo samples, prints optional
+patient details on the PDF without storing them, and has a dark reading-room theme.
 
 > **Research prototype for decision support, not a diagnostic device.** The model suggests a
 > class with a confidence; a qualified specialist must interpret every scan. It has not been
@@ -50,7 +57,8 @@ flowchart LR
     D["Decode, check the type from the bytes"] --> PP["Preprocess: scan area, text, calipers, 224 x 224"]
     PP --> PC{"Plane check (MobileNetV3)"}
     PC -- "not a brain plane" --> X["Rejected with a message"]
-    PC -- "brain plane" --> C["16-class classifier"]
+    PC -- "brain plane" --> PT["Plane type (optional third network)"]
+    PT --> C["16-class classifier"]
     C --> T["Temperature scaling"]
     T --> G["CAM from features and head weights"]
     T --> RR["Referral rule"]
@@ -129,6 +137,7 @@ uv run python scripts/preprocess_dataset.py      # deterministic preprocessing c
 # Training and selection (validation only)
 uv run python scripts/sweep.py                   # 6 architectures x 3 seeds, resumable, logs in logs/
 uv run python scripts/train_plane_check.py
+uv run python scripts/train_plane_type.py        # version 0.2: names the plane (FETAL_PLANES_DB labels)
 uv run python scripts/compare_runs.py
 uv run python scripts/benchmark_latency.py
 uv run python scripts/select_model.py
@@ -137,9 +146,11 @@ uv run python scripts/select_model.py
 uv run python scripts/export_onnx.py
 uv run python scripts/calibrate.py
 uv run python scripts/choose_threshold.py
+uv run python scripts/export_plane_type.py
 
 # Test set, once (refuses to run a second time)
 uv run python scripts/evaluate.py
+uv run python scripts/evaluate_plane_type.py     # its own one-time test (--rehearse runs it on validation)
 uv run python scripts/make_results_md.py
 uv run python scripts/make_model_card.py
 
@@ -188,7 +199,7 @@ which requires attribution:
   "Evaluation of deep convolutional neural networks for automatic classification of common
   maternal fetal ultrasound planes", *Scientific Reports* 10, 10200 (2020),
   doi:10.1038/s41598-020-67076-5. Data: Zenodo, doi:10.5281/zenodo.3904280. Used to train and
-  test the plane check.
+  test the plane check and the plane-type model.
 
 No dataset images are stored in this repository. The demo samples in the release zip are a few
 unchanged test images, shipped with the same attribution.
@@ -215,6 +226,9 @@ pytorch-grad-cam, MLflow, ONNX Runtime, FastAPI, ReportLab, React, Vite.
 - The heatmap shows where the model looked, not why. The energy check only shows that it looks
   inside the scan area; by eye, fewer than half of the test heatmaps sit on brain structures
   inside the skull, so a correct suggestion does not show that the model used the anomaly.
+- The plane-type model was tested on FETAL_PLANES_DB images only (results in docs/results.md
+  section 6). The study's own pictures have no plane labels, so its accuracy on them is unknown;
+  it names almost none of them trans-ventricular.
 - Speed was measured on the development laptop; run `benchmark.bat` on the target machine.
 - Not a medical device; not for clinical use.
 

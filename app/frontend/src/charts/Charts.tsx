@@ -4,23 +4,23 @@
 
 import { useState, type ReactNode } from "react";
 
-const SERIES = "#257de0";
-const SERIES_2 = "#f47230";
-const INK = "#0f2342";
-const INK_2 = "#47566b";
-const INK_3 = "#6f7d90";
-const GRID = "#e6ebf1";
-const AXIS = "#c3cdd9";
-const RAMP = ["#f4f9ff", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"];
+// Colours come from the theme (styles.css), so the charts follow the light and dark themes.
+const SERIES = "var(--series)";
+const SERIES_2 = "var(--series-2)";
+const INK = "var(--ink)";
+const INK_2 = "var(--ink-2)";
+const INK_3 = "var(--ink-3)";
+const GRID = "var(--chart-grid)";
+const AXIS = "var(--line-strong)";
+const SURFACE = "var(--panel)";
+const RAMP_STEPS = 8; // --ramp-0 (least) to --ramp-7 (most), one hue
 
-function rampColour(t: number): string {
-  const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1);
+export function rampColour(t: number): string {
+  const x = Math.max(0, Math.min(1, t)) * (RAMP_STEPS - 1);
   const i = Math.floor(x);
-  const j = Math.min(RAMP.length - 1, i + 1);
-  const f = x - i;
-  const a = RAMP[i].match(/\w\w/g)!.map((h) => parseInt(h, 16));
-  const b = RAMP[j].match(/\w\w/g)!.map((h) => parseInt(h, 16));
-  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",")})`;
+  const j = Math.min(RAMP_STEPS - 1, i + 1);
+  const f = Math.round((x - i) * 1000) / 10;
+  return `color-mix(in srgb, var(--ramp-${j}) ${f}%, var(--ramp-${i}))`;
 }
 
 /* ---------------------------------------------------------------- hover tooltip */
@@ -47,30 +47,32 @@ export function useTip() {
 
 export function ConfusionMatrix({ names, matrix }: { names: string[]; matrix: number[][] }) {
   const { show, hide, node } = useTip();
+  // Columns are numbered as the rows, so no rotated labels are needed and the matrix fits its card.
   const k = names.length;
-  const cell = 26;
-  const left = 190;
+  const cell = 25;
+  const left = 206;
   const top = 8;
-  const bottom = 150;
-  const width = left + k * cell + 10;
+  const bottom = 24;
+  const width = left + k * cell + 4;
   const height = top + k * cell + bottom;
   const support = matrix.map((row) => row.reduce((a, b) => a + b, 0));
   return (
     <div style={{ overflowX: "auto" }}>
       <svg width={width} height={height} role="img" aria-label="Confusion matrix on the test set">
         {names.map((n, i) => (
-          <text key={`r${i}`} x={left - 8} y={top + i * cell + cell / 2 + 4} textAnchor="end" fontSize="12" fill={support[i] > 0 ? INK : INK_3}>
-            {n} {support[i] > 0 ? `(${support[i].toFixed(0)})` : ""}
-          </text>
+          <g key={`r${i}`}>
+            <text x={2} y={top + i * cell + cell / 2 + 4} fontSize="11" fill={INK_3}>
+              {i + 1}
+            </text>
+            <text x={left - 8} y={top + i * cell + cell / 2 + 4} textAnchor="end" fontSize="12" fill={support[i] > 0 ? INK : INK_3}>
+              {n} {support[i] > 0 ? `(${support[i].toFixed(0)})` : ""}
+            </text>
+          </g>
         ))}
         {names.map((n, j) => (
-          <text
-            key={`c${j}`}
-            transform={`translate(${left + j * cell + cell / 2 + 4}, ${top + k * cell + 8}) rotate(55)`}
-            fontSize="12"
-            fill={INK_2}
-          >
-            {n}
+          <text key={`c${j}`} x={left + j * cell + cell / 2} y={top + k * cell + 16} textAnchor="middle" fontSize="11" fill={INK_2}>
+            <title>{n}</title>
+            {j + 1}
           </text>
         ))}
         {matrix.map((row, i) =>
@@ -85,7 +87,7 @@ export function ConfusionMatrix({ names, matrix }: { names: string[]; matrix: nu
                   width={cell - 2}
                   height={cell - 2}
                   rx={3}
-                  fill={empty ? "#f2f4f7" : v > 0 ? rampColour(0.12 + share * 0.88) : "#f7f9fb"}
+                  fill={empty ? "var(--chart-empty)" : v > 0 ? rampColour(0.12 + share * 0.88) : "var(--chart-zero)"}
                   stroke={i === j ? INK_3 : "none"}
                   strokeWidth={i === j ? 1 : 0}
                   tabIndex={v > 0 ? 0 : -1}
@@ -108,7 +110,7 @@ export function ConfusionMatrix({ names, matrix }: { names: string[]; matrix: nu
                   onBlur={hide}
                 />
                 {v > 0 && share >= 0.995 - 1e-9 && (
-                  <text x={left + j * cell + cell / 2} y={top + i * cell + cell / 2 + 4} textAnchor="middle" fontSize="10" fill="#fff" pointerEvents="none">
+                  <text x={left + j * cell + cell / 2} y={top + i * cell + cell / 2 + 4} textAnchor="middle" fontSize="10" fill="var(--ramp-on-hi)" pointerEvents="none">
                     ✓
                   </text>
                 )}
@@ -116,10 +118,97 @@ export function ConfusionMatrix({ names, matrix }: { names: string[]; matrix: nu
             );
           }),
         )}
-        <text x={left} y={height - 6} fontSize="12" fill={INK_3}>
-          Columns: model suggestion. Rows: true class (test pictures). Darker = larger share of the row.
-        </text>
       </svg>
+      <p className="small muted" style={{ marginTop: 4 }}>
+        Rows: true class (test pictures). Columns: model suggestion, numbered as the rows. Darker = larger share of
+        the row.
+      </p>
+      {node}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- share matrix for a few classes */
+
+/** Rows are true classes; each cell shows its share of the row and its count. */
+export function ShareMatrix({
+  names,
+  matrix,
+  rowsLabel,
+  colsLabel,
+  unit = "images",
+}: {
+  names: string[];
+  matrix: number[][];
+  rowsLabel: string;
+  colsLabel: string;
+  unit?: string;
+}) {
+  const { show, hide, node } = useTip();
+  const k = names.length;
+  const cell = 96;
+  const left = 124;
+  const top = 4;
+  const width = left + k * cell + 4;
+  const height = top + k * cell + 28;
+  const support = matrix.map((row) => row.reduce((a, b) => a + b, 0));
+  return (
+    <div style={{ overflowX: "auto" }}>
+      <svg width={width} height={height} role="img" aria-label={`Matrix of ${rowsLabel} against ${colsLabel}`}>
+        {names.map((nm, i) => (
+          <text key={`r${i}`} x={left - 10} y={top + i * cell + cell / 2 + 4} textAnchor="end" fontSize="12.5" fill={INK}>
+            {nm}
+          </text>
+        ))}
+        {names.map((nm, j) => (
+          <text key={`c${j}`} x={left + j * cell + cell / 2} y={top + k * cell + 18} textAnchor="middle" fontSize="11" fill={INK_2}>
+            {nm}
+          </text>
+        ))}
+        {matrix.map((row, i) =>
+          row.map((v, j) => {
+            const share = support[i] > 0 ? v / support[i] : 0;
+            const ink = share > 0.55 ? "var(--ramp-on-hi)" : "var(--ramp-on-lo)";
+            const cx = left + j * cell + cell / 2;
+            const cy = top + i * cell + cell / 2;
+            const tip = (
+              <>
+                True <b>{names[i]}</b>, named <b>{names[j]}</b>
+                <br />
+                {(share * 100).toFixed(1)}% of the row ({v.toFixed(0)} of {support[i].toFixed(0)} {unit})
+              </>
+            );
+            return (
+              <g key={`${i}-${j}`}>
+                <rect
+                  x={left + j * cell + 1}
+                  y={top + i * cell + 1}
+                  width={cell - 2}
+                  height={cell - 2}
+                  rx={4}
+                  fill={v > 0 ? rampColour(0.06 + share * 0.94) : "var(--chart-zero)"}
+                  stroke={i === j ? INK_3 : "none"}
+                  strokeWidth={i === j ? 1 : 0}
+                  tabIndex={0}
+                  onMouseMove={(e) => show(e, tip)}
+                  onFocus={(e) => show(e, tip)}
+                  onMouseLeave={hide}
+                  onBlur={hide}
+                />
+                <text x={cx} y={cy + 1} textAnchor="middle" fontSize="15" fontWeight="620" fill={ink} pointerEvents="none">
+                  {(share * 100).toFixed(0)}%
+                </text>
+                <text x={cx} y={cy + 18} textAnchor="middle" fontSize="11" fill={ink} opacity={0.85} pointerEvents="none">
+                  {v.toFixed(0)}
+                </text>
+              </g>
+            );
+          }),
+        )}
+      </svg>
+      <p className="small muted" style={{ marginTop: 4 }}>
+        Rows: {rowsLabel}. Columns: {colsLabel}.
+      </p>
       {node}
     </div>
   );
@@ -295,8 +384,8 @@ export function ThresholdCurve({
         </text>
         <path d={path("sensitivity")} fill="none" stroke={SERIES} strokeWidth="2" strokeLinejoin="round" />
         <path d={path("normal_referred")} fill="none" stroke={SERIES_2} strokeWidth="2" strokeLinejoin="round" />
-        <circle cx={x(at.threshold)} cy={y(at.sensitivity)} r="4.5" fill={SERIES} stroke="#fff" strokeWidth="2" />
-        <circle cx={x(at.threshold)} cy={y(at.normal_referred)} r="4.5" fill={SERIES_2} stroke="#fff" strokeWidth="2" />
+        <circle cx={x(at.threshold)} cy={y(at.sensitivity)} r="4.5" fill={SERIES} stroke={SURFACE} strokeWidth="2" />
+        <circle cx={x(at.threshold)} cy={y(at.normal_referred)} r="4.5" fill={SERIES_2} stroke={SURFACE} strokeWidth="2" />
         <text x={x(0) + 6} y={sLabelY} fontSize="11" fill={INK}>
           abnormal scans referred
         </text>
@@ -348,7 +437,7 @@ export function ComparisonDots({
               <text x={left - 10} y={cy + 4} textAnchor="end" fontSize="12.5" fill={INK} fontWeight={r.chosen ? 650 : 400}>
                 {r.label}
               </text>
-              <rect x={x(0)} y={cy - 5} width={Math.max(1, x(r.mean) - x(0))} height={10} rx={3} fill={r.chosen ? SERIES : "#9dc8f7"} />
+              <rect x={x(0)} y={cy - 5} width={Math.max(1, x(r.mean) - x(0))} height={10} rx={3} fill={r.chosen ? SERIES : "var(--ramp-2)"} />
               <line x1={x(Math.max(0, r.mean - r.sd))} x2={x(r.mean + r.sd)} y1={cy} y2={cy} stroke={INK} strokeWidth="1.5" />
               {r.seeds.map((s, j) => (
                 <circle
@@ -357,7 +446,7 @@ export function ComparisonDots({
                   cy={cy}
                   r={4}
                   fill={INK}
-                  stroke="#fff"
+                  stroke={SURFACE}
                   strokeWidth="2"
                   onMouseMove={(e) => show(e, <>{r.label}, seed {j}: {s.toFixed(3)}</>)}
                   onMouseLeave={hide}

@@ -123,6 +123,45 @@ On the test sets (scripts/evaluate.py):
 - Roboflow test pictures accepted: 97.6 % (0.73 pictures rejected).
 - External normal check (1406 images): FETAL_PLANES_DB test brain images (trans-thalamic/-cerebellar/-ventricular) from patients not in the Roboflow data; screening images, mostly normal fetuses. Called normal: 92.7 %. These come from the same source as the training normals (other patients), so this checks consistency within that source, not generalisation to new hospitals.
 
+### Plane type (added in version 0.2)
+
+Names the standard axial plane of an accepted scan. Source: `reports/plane_type_val.json` (scripts/train_plane_type.py).
+
+- Data: FETAL_PLANES_DB's own plane labels, with the plane check's patient-level split and preprocessing. Train 694 trans-thalamic, 226 trans-ventricular, 297 trans-cerebellar (414 patients); validation 120 trans-thalamic, 50 trans-ventricular, 57 trans-cerebellar (80 patients). Brain images labelled "Other" are left out.
+- Model and rule: mobilenetv3_large, three seeds; best validation macro-F1 per seed (ties: lower loss), then the best seed; temperature fitted on validation.
+
+| Seed | Best epoch | Validation macro-F1 | Validation loss |
+|---|---|---|---|
+| 0 (chosen) | 5 | 0.849 | 0.585 |
+| 1 | 4 | 0.817 | 0.593 |
+| 2 | 2 | 0.836 | 0.451 |
+
+- Validation (chosen seed): accuracy 85.9 %, macro-F1 0.849; recall trans-thalamic 93.3 %, trans-ventricular 74.0 %, trans-cerebellar 80.7 %.
+- Temperature 2.21, fitted on validation; ECE 0.111 before and 0.063 after. These were computed on the GPU in mixed precision during training; through the exported full-precision ONNX model the same validation images give a slightly different ECE (rerun `scripts/evaluate_plane_type.py --rehearse` to see it).
+
+On the held-out FETAL_PLANES_DB test patients (scripts/evaluate_plane_type.py, run once, 2026-12-20T11:07:35; `reports/plane_type_test.json`), through the exported ONNX model:
+
+- 536 patients, 1,406 images (765 trans-thalamic, 302 trans-ventricular, 339 trans-cerebellar).
+- Accuracy 83.4 % (95 % CI 81.3 to 85.2 %), macro-F1 0.820 (95 % CI 0.797 to 0.840), ECE 0.027. Intervals from 2000 resamples of whole patients.
+
+| Plane | Images | Precision | Recall (95 % CI) | F1 |
+|---|---|---|---|---|
+| Trans-thalamic | 765 | 82.7 % | 88.2 % (85.7 to 90.5 %) | 0.854 |
+| Trans-ventricular | 302 | 79.9 % | 70.9 % (65.4 to 75.8 %) | 0.751 |
+| Trans-cerebellar | 339 | 87.9 % | 83.5 % (78.8 to 87.7 %) | 0.856 |
+
+Confusion matrix (rows: true plane, columns: named plane, counts):
+
+| | Trans-thalamic | Trans-ventricular | Trans-cerebellar |
+|---|---|---|---|
+| Trans-thalamic | 675 | 54 | 36 |
+| Trans-ventricular | 85 | 214 | 3 |
+| Trans-cerebellar | 56 | 0 | 283 |
+
+Figure: `reports/figures/plane_type_confusion_test.png`.
+
+On the 31 Roboflow test pictures, which have no plane labels, it names 86.5 % trans-thalamic, 0.4 % trans-ventricular, 13.0 % trans-cerebellar (picture-weighted). This is a description, not an accuracy.
+
 ## 7. Grad-CAM check and speed
 
 Source: `reports/test_metrics.json` (scripts/evaluate.py).
@@ -144,3 +183,4 @@ Xie et al. (2020, Ultrasound Obstet Gynecol 56:579-587) reported 96.9 % sensitiv
 - Normal and abnormal pictures come from different sources (all normals are FETAL_PLANES_DB images), so the strong normal-vs-abnormal and referral numbers are probably flattered by source differences; they cannot be taken as screening accuracy.
 - There are no patient identifiers; cases were reconstructed from file names and image similarity, so some leakage between splits cannot be ruled out.
 - The heatmap check only shows that the model looks inside the scan, not that it looks at the lesion.
+- The plane-type model's commonest mistake is naming trans-ventricular images trans-thalamic (28% of them on test). It was tested on FETAL_PLANES_DB only; on the study's pictures it almost never names the trans-ventricular plane (0.4 %), which cannot be checked without plane labels.

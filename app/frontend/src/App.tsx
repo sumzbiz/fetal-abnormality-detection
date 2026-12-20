@@ -1,4 +1,4 @@
-import { Activity, BookOpen, History, ScanLine, WifiOff } from "lucide-react";
+import { Activity, BookOpen, History, Moon, ScanLine, Sun, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 
 import { api, type Health } from "./api";
@@ -21,6 +21,18 @@ export default function App() {
   const [route, navigate] = useRoute();
   const [health, setHealth] = useState<Health | null>(null);
   const [offline, setOffline] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("fsc-theme", theme);
+    } catch {
+      /* storage unavailable: the choice lasts until the page is closed */
+    }
+  }, [theme]);
 
   const check = useCallback(async () => {
     try {
@@ -84,6 +96,14 @@ export default function App() {
                     : "Connecting"}
             </span>
           </div>
+          <button
+            className="theme-toggle"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label={theme === "dark" ? "Switch to the light theme" : "Switch to the dark reading-room theme"}
+            title={theme === "dark" ? "Light theme" : "Dark reading-room theme"}
+          >
+            {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+          </button>
         </header>
         {offline && (
           <div className="offline-banner" role="alert">

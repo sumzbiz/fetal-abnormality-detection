@@ -2,7 +2,7 @@ import { AlertTriangle, Info } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { api, pct, type Json, type ModelInfo } from "../api";
-import { BarRows, ComparisonDots, ConfusionMatrix, Reliability, ThresholdCurve } from "../charts/Charts";
+import { BarRows, ComparisonDots, ConfusionMatrix, Reliability, ShareMatrix, ThresholdCurve } from "../charts/Charts";
 
 // Every number on this page is read from reports/*.json, written by the named scripts.
 
@@ -90,6 +90,7 @@ export default function ModelPage() {
       <Calibration t={t} calibration={info.calibration} />
       <Selection validation={info.validation} selection={info.selection} latency={info.latency} test={t} />
       <PlaneCheck t={t} planeVal={info.plane_check} />
+      <PlaneType test={info.plane_type_test} val={info.plane_type_val} />
       <Data dataset={info.dataset} />
       <Limitations t={t} dataset={info.dataset} />
     </div>
@@ -198,7 +199,7 @@ function PerClass({ t }: { t: Json }) {
         cannot be measured; with one or two pictures, a single scan swings the number by 50 to 100 points, so read
         those as anecdotes.
       </p>
-      <div className="grid-2">
+      <div className="grid-2 grid-wide-right">
         <div className="card">
           <h3>Recall by class</h3>
           <p className="sub">Test pictures in brackets</p>
@@ -207,7 +208,7 @@ function PerClass({ t }: { t: Json }) {
               label: c.display_name,
               value: c.measurable ? c.recall : null,
               count: `(${n(c.test_pictures)})`,
-              note: "no test pictures: not measurable",
+              note: "no test pictures",
             }))}
           />
         </div>
@@ -549,6 +550,118 @@ function PlaneCheck({ t, planeVal }: { t: Json; planeVal: Json }) {
         </div>
       ) : (
         <NotYet what="scripts/train_plane_check.py has not been run." />
+      )}
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- plane type */
+
+/** The largest off-diagonal share of a row-normalised matrix: the commonest mistake. */
+function commonestMistake(names: string[], m: number[][]): string | null {
+  let bi = -1;
+  let bj = -1;
+  let share = 0;
+  for (let i = 0; i < m.length; i++) {
+    const total = m[i].reduce((a, b) => a + b, 0);
+    if (total === 0) continue;
+    for (let j = 0; j < m[i].length; j++) {
+      if (i !== j && m[i][j] / total > share) [bi, bj, share] = [i, j, m[i][j] / total];
+    }
+  }
+  if (bi < 0) return null;
+  const [i, j] = [bi, bj];
+  return `The commonest mistake: ${pct(share)} of ${names[i].toLowerCase()} images were named ${names[j].toLowerCase()}.`;
+}
+
+function PlaneType({ test, val }: { test: Json; val: Json }) {
+  if (!test && !val) return null; // the plane-type model is optional
+  const names: string[] = test?.classes ?? val?.classes ?? [];
+  const valAfter = val?.val_after_temperature;
+  const rf: Record<string, number> | undefined = test?.roboflow_named_share;
+  const total = test ? Object.values(test.images as Record<string, number>).reduce((a, b) => a + b, 0) : 0;
+  return (
+    <section className="section" aria-labelledby="h-planetype">
+      <h2 id="h-planetype">Naming the plane</h2>
+      <p className="lede">
+        Once the plane check accepts a scan, a third small network names the standard axial view: trans-thalamic,
+        trans-ventricular or trans-cerebellar. Each anomaly is judged on particular planes, so the plane shows what the
+        suggestion was based on. It learned from FETAL_PLANES_DB's own plane labels, was chosen on validation patients
+        and was tested once on patients it never saw.
+      </p>
+      {test ? (
+        <>
+          <div className="grid-2">
+            <div className="card">
+              <h3>On held-out patients</h3>
+              <p className="sub num">
+                {n(test.patients)} patients, {n(total)} images. Accuracy {pct(test.accuracy, 1)} ({ci(test.ci95?.accuracy)}),
+                macro-F1 {n(test.macro_f1, 3)}, ECE {n(test.ece, 3)}.
+              </p>
+              <BarRows
+                rows={names.map((nm, i) => ({
+                  label: nm,
+                  value: test.per_class.recall[i],
+                  count: `(${n(test.images[nm])})`,
+                }))}
+                format={(v) => pct(v, 1)}
+              />
+              <p className="small muted" style={{ marginTop: 8 }}>
+                Share of each plane named correctly (recall), with the number of test images.
+              </p>
+              <Source>
+                <code>reports/plane_type_test.json</code> from <code>scripts/evaluate_plane_type.py</code>, run once
+              </Source>
+            </div>
+            <div className="card">
+              <h3>Where it goes wrong</h3>
+              <p className="sub">Share of each true plane, test images</p>
+              <ShareMatrix names={names} matrix={test.confusion} rowsLabel="true plane" colsLabel="plane named by the model" />
+              <p className="small" style={{ marginTop: 6 }}>
+                {commonestMistake(names, test.confusion)}
+              </p>
+            </div>
+          </div>
+          <div className="card" style={{ marginTop: 16 }}>
+            <h3>What these numbers do and do not cover</h3>
+            <ul className="limitations" style={{ marginTop: 6 }}>
+              {valAfter && (
+                <li>
+                  On the validation patients used to choose it: accuracy {pct(valAfter.accuracy, 1)}, macro-F1{" "}
+                  {n(valAfter.macro_f1, 3)}.
+                </li>
+              )}
+              <li>
+                Tested on FETAL_PLANES_DB images only. The study's own scans carry no plane labels, so its accuracy there
+                is not measured.
+              </li>
+              {rf && (
+                <li>
+                  On the study's {n(test.roboflow_pictures)} test pictures it named{" "}
+                  {names.map((nm) => `${pct(rf[nm], rf[nm] < 0.01 ? 1 : 0)} ${nm.toLowerCase()}`).join(", ").replace(/, ([^,]*)$/, " and $1")}.
+                  That is a description, not an accuracy; it may reflect a difference between the two image sources.
+                </li>
+              )}
+            </ul>
+            <Source>
+              <code>reports/plane_type_val.json</code> from <code>scripts/train_plane_type.py</code>;{" "}
+              <code>reports/plane_type_test.json</code> from <code>scripts/evaluate_plane_type.py</code>
+            </Source>
+          </div>
+        </>
+      ) : (
+        <div className="card" style={{ marginTop: 16 }}>
+          <h3>On validation patients</h3>
+          {valAfter && (
+            <p className="sub num">
+              Accuracy {pct(valAfter.accuracy, 1)}, macro-F1 {n(valAfter.macro_f1, 3)}.
+            </p>
+          )}
+          <p className="small muted">Test-set figures appear after the one-time evaluation.</p>
+          <Source>
+            <code>reports/plane_type_val.json</code> from <code>scripts/train_plane_type.py</code>
+          </Source>
+        </div>
       )}
     </section>
   );

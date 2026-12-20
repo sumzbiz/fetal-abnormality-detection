@@ -17,7 +17,11 @@ from tests.tiny_models import write_tiny_models
 
 
 def make_client(tmp_path, **overrides) -> TestClient:
-    models = write_tiny_models(tmp_path / "models", plane_says_brain=overrides.pop("brain", True))
+    models = write_tiny_models(
+        tmp_path / "models",
+        plane_says_brain=overrides.pop("brain", True),
+        plane_type=overrides.pop("plane_type", False),
+    )
     settings = Settings(
         model_dir=models,
         reports_dir=tmp_path / "reports",
@@ -166,3 +170,92 @@ def test_models_missing_is_reported(tmp_path):
         assert c.get("/api/health").json()["status"] == "models_missing"
         img, _ = make_scan(seed=1)
         assert predict(c, png_bytes(img)).status_code == 503
+
+
+def _pdf_text(content: bytes) -> str:
+    from pypdf import PdfReader
+
+    return " ".join(page.extract_text() for page in PdfReader(io.BytesIO(content)).pages)
+
+
+def test_plane_type_in_response_history_and_report(tmp_path, scan_png):
+    with make_client(tmp_path, plane_type=True) as client:
+        assert client.get("/api/health").json()["plane_type_version"] == "TEST-planetype-0"
+        body = predict(client, scan_png).json()
+        assert body["plane_type"][0]["display_name"] == "Trans-ventricular"
+        folders = [p["folder"] for p in body["plane_type"]]
+        assert folders == ["trans_ventricular", "trans_cerebellar", "trans_thalamic"]
+        assert body["model"]["plane_type_version"] == "TEST-planetype-0"
+        item = client.get("/api/history").json()["items"][0]
+        assert item["plane_type"] == "Trans-ventricular"
+        assert item["plane_type_probability"] == pytest.approx(body["plane_type"][0]["probability"])
+        assert item["plane_type_model_version"] == "TEST-planetype-0"
+        text = _pdf_text(client.get(f"/api/report/{body['id']}").content)
+        assert "Plane type Trans-ventricular (54%, model)" in text
+
+
+def test_without_a_plane_type_model(client, scan_png):
+    assert client.get("/api/health").json()["plane_type_version"] is None
+    body = predict(client, scan_png).json()
+    assert body["plane_type"] is None
+    assert client.get("/api/history").json()["items"][0]["plane_type"] is None
+
+
+def test_step_pictures_in_response(tmp_path, scan_png):
+    for brain in (True, False):
+        with make_client(tmp_path / str(brain), brain=brain) as client:
+            body = predict(client, scan_png).json()
+            assert body["accepted"] is brain
+            images = body["pipeline"]["images"]
+            assert set(images) == {"original", "found", "model_input"}
+            assert all(v.startswith("data:image/jpeg;base64,") for v in images.values())
+            assert body["pipeline"]["stats"]["model_input_size"] == 224
+
+
+def test_report_with_patient_details_is_printed_not_stored(client, scan_png, tmp_path):
+    pid = predict(client, scan_png).json()["id"]
+    details = {
+        "patient_reference": "TEST-REF-7781",
+        "gestational_age": "21+4 weeks",
+        "scan_date": "2026-12-20",
+        "sonographer": "  ",
+    }
+    r = client.post(f"/api/report/{pid}?download=true", json=details)
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "application/pdf"
+    assert r.headers["cache-control"] == "no-store"
+    assert "attachment" in r.headers["content-disposition"]
+    text = _pdf_text(r.content)
+    assert "TEST-REF-7781" in text and "21+4 weeks" in text and "2026-12-20" in text
+    # not stored anywhere: a plain report and the audit log do not have them
+    assert "TEST-REF-7781" not in _pdf_text(client.get(f"/api/report/{pid}").content)
+    assert b"TEST-REF-7781" not in (tmp_path / "data" / "audit.sqlite3").read_bytes()
+    # limits and unknown ids
+    too_long = client.post(f"/api/report/{pid}", json={"patient_reference": "x" * 61})
+    assert too_long.status_code == 422
+    assert client.post("/api/report/nope", json={}).status_code == 404
+
+
+def test_older_audit_logs_gain_the_new_columns(tmp_path, scan_png):
+    import sqlite3
+
+    from app.backend.audit import ADDED_COLUMNS, SCHEMA
+
+    data = tmp_path / "data"
+    data.mkdir()
+    old_schema = "\n".join(
+        line for line in SCHEMA.splitlines() if not any(c in line for c in ADDED_COLUMNS)
+    )
+    with sqlite3.connect(data / "audit.sqlite3") as db:
+        db.executescript(old_schema)
+        db.execute(
+            "INSERT INTO predictions (id, created_at, file_sha256, accepted) VALUES (?, ?, ?, ?)",
+            ("old1", "2026-01-01T00:00:00", "ab" * 32, 1),
+        )
+    with make_client(tmp_path) as client:
+        predict(client, scan_png)
+        items = client.get("/api/history").json()["items"]
+        assert {i["id"] for i in items} >= {"old1"} and len(items) == 2
+    with sqlite3.connect(data / "audit.sqlite3") as db:
+        cols = {row[1] for row in db.execute("PRAGMA table_info(predictions)")}
+    assert set(ADDED_COLUMNS) <= cols

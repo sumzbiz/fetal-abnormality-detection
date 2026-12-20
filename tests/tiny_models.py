@@ -2,7 +2,8 @@
 
 The classifier average-pools the input to a 3 x 7 x 7 "feature map" and applies a linear head,
 so its CAM is exact and its logits follow from the head weights written to classifier.json.
-The plane check ignores the image and always says brain (or always says other).
+The plane check ignores the image and always says brain (or always says other). The optional
+plane-type model also ignores the image: its logits are fixed, so its probabilities are known.
 """
 
 from __future__ import annotations
@@ -17,6 +18,13 @@ CLASSES = [
     {"folder": "mild-ventriculomegaly", "display_name": "Mild ventriculomegaly"},
     {"folder": "arachnoid-cyst", "display_name": "Arachnoid cyst"},
 ]
+PLANE_TYPES = [
+    ("trans_thalamic", "Trans-thalamic"),
+    ("trans_ventricular", "Trans-ventricular"),
+    ("trans_cerebellar", "Trans-cerebellar"),
+]
+PLANE_TYPE_LOGITS = [0.0, 2.0, 0.5]
+PLANE_TYPE_TEMPERATURE = 2.0
 
 
 def _save(graph, path: Path) -> None:
@@ -58,6 +66,7 @@ def write_tiny_models(
     plane_says_brain: bool = True,
     referral_threshold: float = 0.6,
     seed: int = 0,
+    plane_type: bool = False,
 ) -> Path:
     model_dir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
@@ -83,4 +92,21 @@ def write_tiny_models(
     )
     plane_meta = {"model_version": "TEST-plane-0", "threshold": 0.9, "classes": ["other", "brain"]}
     (model_dir / "plane_check.json").write_text(json.dumps(plane_meta), encoding="utf-8")
+    if plane_type:
+        _save(
+            _pooled_head(
+                "tiny_plane_type",
+                np.zeros((len(PLANE_TYPES), 3), np.float32),
+                np.array(PLANE_TYPE_LOGITS, np.float32),
+                False,
+            ),
+            model_dir / "plane_type.onnx",
+        )
+        pt_meta = {
+            "model_version": "TEST-planetype-0",
+            "classes": [f for f, _ in PLANE_TYPES],
+            "display_names": [d for _, d in PLANE_TYPES],
+            "temperature": PLANE_TYPE_TEMPERATURE,
+        }
+        (model_dir / "plane_type.json").write_text(json.dumps(pt_meta), encoding="utf-8")
     return model_dir

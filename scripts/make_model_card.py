@@ -36,7 +36,9 @@ def ci(c, d=1):
     return f"{100 * c[0]:.{d}f} to {100 * c[1]:.{d}f} %"
 
 
-def model_card(meta, plane, selection, comparison, latency, cal, thr, test, data) -> str:
+def model_card(
+    meta, plane, selection, comparison, latency, cal, thr, test, data, ptype=None, pttest=None
+) -> str:
     arch = meta["arch"]
     cfg = read_yaml(CONFIGS_DIR / "train" / f"{arch}.yaml")
     lat = (latency or {}).get("architectures", {}).get(arch, {})
@@ -72,6 +74,22 @@ def model_card(meta, plane, selection, comparison, latency, cal, thr, test, data
         f"`{meta['preprocess_fingerprint']}` (the same code at training and run time).",
         f"- Plane check: `{plane['model_version']}` ({plane.get('arch_display_name', plane.get('arch'))}), "
         f"accepts when P(brain) >= {plane['threshold']:.3f}.",
+    ]
+    if ptype:
+        lines.append(
+            f"- Plane type (optional, version 0.2): `{ptype['model_version']}` "
+            f"({ptype.get('arch_display_name', ptype.get('arch'))}) names the accepted view as "
+            f"{', '.join(n.lower() for n in ptype['display_names'])}; temperature "
+            f"T = {ptype['temperature']:.3f}"
+            + (
+                f"; test accuracy {pct(pttest['accuracy'])} (95 % CI {ci(pttest['ci95']['accuracy'])})"
+                f" on {pttest['patients']} FETAL_PLANES_DB patients (results.md section 6)"
+                if pttest
+                else ""
+            )
+            + "."
+        )
+    lines += [
         "",
         "## Training",
         "",
@@ -153,6 +171,27 @@ def model_card(meta, plane, selection, comparison, latency, cal, thr, test, data
         "- Heatmaps can highlight the right region for the wrong reason; in the test heatmap grid "
         "fewer than half sit on brain structures inside the skull (reviewed by eye, results.md "
         "section 7).",
+    ]
+    if ptype:
+        worst = ""
+        if pttest:
+            names, cm = pttest["classes"], pttest["confusion"]
+            i, j = max(
+                ((a, b) for a in range(len(names)) for b in range(len(names)) if a != b),
+                key=lambda ab: cm[ab[0]][ab[1]],
+            )
+            errors = sum(cm[a][b] for a in range(len(names)) for b in range(len(names)) if a != b)
+            worst = (
+                f" Its commonest error names {names[i].lower()} views {names[j].lower()} "
+                f"({cm[i][j]:.0f} of {sum(cm[i]):.0f} such test images; {cm[i][j]:.0f} of its "
+                f"{errors:.0f} test errors)."
+            )
+        lines.append(
+            "- The plane type is a second, separate suggestion. It was tested on FETAL_PLANES_DB "
+            f"images only, and on the study's own pictures (no plane labels) its accuracy is "
+            f"unknown.{worst}"
+        )
+    lines += [
         "",
         "## Data licences",
         "",
@@ -163,7 +202,7 @@ def model_card(meta, plane, selection, comparison, latency, cal, thr, test, data
     return "\n".join(lines)
 
 
-def deck_updates(meta, selection, test, data) -> str:
+def deck_updates(meta, selection, test, data, ptype=None, pttest=None) -> str:
     arch = meta["arch"]
     name = meta["arch_display_name"]
     lines = [
@@ -220,6 +259,26 @@ def deck_updates(meta, selection, test, data) -> str:
             f"{thr['rule_threshold']:.2f}, so a floor of {thr['floor']:.2f} applies (results.md "
             "section 3)."
         )
+    if ptype:
+        lines += ["", "## Added in version 0.2 (after Review 1)", ""]
+        lines += [
+            "- **Slides 11, 12 (architecture and workflow):** a third network names the plane "
+            "after the plane check: upload -> preprocess -> check plane -> name plane -> classify "
+            "-> calibrate -> explain -> decide -> report. It is trained on FETAL_PLANES_DB plane "
+            "labels and does not change the 16-class model.",
+            "- **Slide 14 (interface):** the Analyse page also shows the plane type, all 16 "
+            "scores, a close-call note when the top two are within 10 points, and a Steps view "
+            "that replays each processing step on the uploaded image (upload, scan area found, "
+            "cleaned and cropped, network input, heatmap). Patient details can be typed for the "
+            "PDF; they are printed only, never stored. A dark reading-room theme is available.",
+        ]
+        if pttest:
+            lines.append(
+                f"- **Results slide:** plane type on {pttest['patients']} held-out patients: "
+                f"accuracy {pct(pttest['accuracy'])} (95 % CI {ci(pttest['ci95']['accuracy'])}), "
+                f"macro-F1 {pttest['macro_f1']:.3f} (results.md section 6, "
+                "reports/figures/plane_type_confusion_test.png)."
+            )
     lines += ["", "## Slide 15: from planned experiments to results", ""]
     if test:
         lines += [
@@ -255,11 +314,17 @@ def main() -> None:
     thr = load(REPORTS_DIR / "referral_threshold.json")
     test = load(REPORTS_DIR / "test_metrics.json")
     data = load(REPORTS_DIR / "data_summary.json")
+    ptype = load(RELEASE / "plane_type.json")
+    pttest = load(REPORTS_DIR / "plane_type_test.json")
     write_text(
         DOCS_DIR / "model_card.md",
-        model_card(meta, plane, selection, comparison, latency, cal, thr, test, data),
+        model_card(
+            meta, plane, selection, comparison, latency, cal, thr, test, data, ptype, pttest
+        ),
     )
-    write_text(DOCS_DIR / "deck_updates.md", deck_updates(meta, selection, test, data))
+    write_text(
+        DOCS_DIR / "deck_updates.md", deck_updates(meta, selection, test, data, ptype, pttest)
+    )
     print("wrote docs/model_card.md and docs/deck_updates.md")
 
 

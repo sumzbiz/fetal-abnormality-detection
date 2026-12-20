@@ -435,7 +435,7 @@ and preprocess.py is not edited (its hash is the cache fingerprint stored with t
   already computes. The PDF has a patient section; details typed in the app are printed on that
   copy only and never stored (sent by POST, not in the address).
 - Plane-type test, run once (11:07:35-11:07:46, reports/plane_type_test.json): 1,406 images from
-  895 patients; accuracy 83.4 % (95 % CI 81.3-85.2 %, resampling patients), macro-F1 0.820;
+  536 patients; accuracy 83.4 % (95 % CI 81.3-85.2 %, resampling patients), macro-F1 0.820;
   recall trans-thalamic 88 %, trans-ventricular 71 %, trans-cerebellar 83 %; calibration error
   0.027. As on validation, the main error is trans-ventricular images named trans-thalamic (28 %).
   The marker's `git_dirty: True` again only reflects the run's own new output files; the tree was
@@ -445,3 +445,29 @@ and preprocess.py is not edited (its hash is the cache fingerprint stored with t
   measured on the trans-ventricular plane. That cannot be checked without labels; it may be a
   shift between the two image sources. The interface says the plane type was tested on
   FETAL_PLANES_DB images only.
+- Correction: an earlier draft of the entry above gave 895 test patients; the report says 536
+  (reports/plane_type_test.json). Calibration note: the training script's validation error
+  (0.111 before, 0.063 after the temperature) was computed on mixed-precision GPU outputs; the
+  exported full-precision ONNX model gives 0.073 after the temperature on the same validation
+  images (scripts/evaluate_plane_type.py --rehearse). Accuracy and macro-F1 are identical in both.
+- Interface (version 0.2.0), all on the Analyse page unless noted:
+  - Steps view in the scan viewer: replays the processing on the uploaded image (upload in
+    greyscale; scan area outlined, crop box and removed text or calipers marked; cleaned and
+    cropped; the 224 x 224 network input; heatmap), with a caption per step built from numbers
+    the pipeline measured on that image. Works for rejected images too, to show why.
+  - Plane type next to the plane check and in the result, with the model's test accuracy quoted
+    from reports/plane_type_test.json; History, the audit log and the PDF record it.
+  - All 16 scores on request, and a close-call note when the top two are within 10 points.
+  - For demo samples, the dataset's own label beside the result (match or differs), so wrong
+    answers are visible rather than hidden.
+  - Optional patient details (reference, gestational age, scan date, sonographer) printed on the
+    PDF; sent in the request body, never in the address, never stored (tested).
+  - Dark "reading-room" theme with its own palette (charts follow it through CSS variables),
+    remembered in the browser.
+  - Model page: a plane-type section; the 16-class confusion matrix now numbers its columns so
+    it fits its card at 1366 px (before, the last columns were behind a horizontal scroll).
+- Tests: 96 pass (9 new: plane type optional and calibrated, not run on rejected images, step
+  pictures and their numbers, API fields, report details printed but not stored, older audit
+  logs migrated). The PDF test caught the "Plane type (model)" label wrapping in its 24 mm
+  column; the label is now "Plane type" with "(54%, model)" in the value.
+- The release builder ships plane_type.onnx/.json and the two plane-type reports when present.

@@ -369,6 +369,92 @@ def section_plane(lines, pv, t) -> None:
         lines += [NOT_YET, ""]
 
 
+def section_plane_type(lines, ptv, ptt, ptrun) -> None:
+    lines += ["### Plane type (added in version 0.2)", ""]
+    if not ptv:
+        lines += [NOT_YET, ""]
+        return
+    names = ptv["classes"]
+    va = ptv["val_after_temperature"]
+    tr, vl = ptv["train_images"], ptv["val_images"]
+    lines += [
+        "Names the standard axial plane of an accepted scan. Source: `reports/plane_type_val.json` "
+        "(scripts/train_plane_type.py).",
+        "",
+        f"- Data: FETAL_PLANES_DB's own plane labels, with the plane check's patient-level split "
+        f"and preprocessing. Train {', '.join(f'{tr[n]} {n.lower()}' for n in names)} "
+        f"({ptv['train_patients']} patients); validation "
+        f"{', '.join(f'{vl[n]} {n.lower()}' for n in names)} ({ptv['val_patients']} patients). "
+        'Brain images labelled "Other" are left out.',
+        f"- Model and rule: {ptv['arch']}, three seeds; {ptv['rule']}.",
+        "",
+        "| Seed | Best epoch | Validation macro-F1 | Validation loss |",
+        "|---|---|---|---|",
+    ]
+    for sd in ptv["seeds"]:
+        chosen = " (chosen)" if sd["seed"] == ptv["chosen_seed"] else ""
+        lines.append(
+            f"| {sd['seed']}{chosen} | {sd['best_epoch']} | {num(sd['val_macro_f1'], 3)} | "
+            f"{num(sd['val_loss'], 3)} |"
+        )
+    lines += [
+        "",
+        f"- Validation (chosen seed): accuracy {pct(va['accuracy'])}, macro-F1 "
+        f"{num(va['macro_f1'], 3)}; recall "
+        f"{', '.join(f'{n.lower()} {pct(r)}' for n, r in zip(names, va['per_class']['recall'], strict=True))}.",
+        f"- Temperature {num(ptv['temperature'], 2)}, fitted on validation; ECE "
+        f"{num(ptv['val_ece_before'], 3)} before and {num(ptv['val_ece_after'], 3)} after. These "
+        "were computed on the GPU in mixed precision during training; through the exported "
+        "full-precision ONNX model the same validation images give a slightly different ECE "
+        "(rerun `scripts/evaluate_plane_type.py --rehearse` to see it).",
+        "",
+    ]
+    if not ptt:
+        lines += ["Test: " + NOT_YET, ""]
+        return
+    when = f", {ptrun['started']}" if ptrun else ""
+    total = sum(ptt["images"].values())
+    c = ptt["ci95"]
+    lines += [
+        f"On the held-out FETAL_PLANES_DB test patients (scripts/evaluate_plane_type.py, run once"
+        f"{when}; `reports/plane_type_test.json`), through the exported ONNX model:",
+        "",
+        f"- {ptt['patients']} patients, {total:,} images "
+        f"({', '.join(f'{ptt["images"][n]} {n.lower()}' for n in names)}).",
+        f"- Accuracy {pct(ptt['accuracy'])} (95 % CI {ci(c['accuracy'])}), macro-F1 "
+        f"{num(ptt['macro_f1'], 3)} (95 % CI {ci_score(c['macro_f1'])}), ECE {num(ptt['ece'], 3)}. "
+        f"Intervals from {ptt['bootstrap']['resamples']} resamples of whole patients.",
+        "",
+        "| Plane | Images | Precision | Recall (95 % CI) | F1 |",
+        "|---|---|---|---|---|",
+    ]
+    pc = ptt["per_class"]
+    for i, n in enumerate(names):
+        lines.append(
+            f"| {n} | {ptt['images'][n]} | {pct(pc['precision'][i])} | {pct(pc['recall'][i])} "
+            f"({ci(c[f'recall {n}'])}) | {num(pc['f1'][i], 3)} |"
+        )
+    lines += [
+        "",
+        "Confusion matrix (rows: true plane, columns: named plane, counts):",
+        "",
+        "| | " + " | ".join(names) + " |",
+        "|---|" + "---|" * len(names),
+    ]
+    for n, row in zip(names, ptt["confusion"], strict=True):
+        lines.append(f"| {n} | " + " | ".join(f"{v:.0f}" for v in row) + " |")
+    rf = ptt["roboflow_named_share"]
+    lines += [
+        "",
+        f"Figure: `{ptt['figure']}`.",
+        "",
+        f"On the {ptt['roboflow_pictures']} Roboflow test pictures, which have no plane labels, it "
+        f"names {', '.join(f'{pct(rf[n])} {n.lower()}' for n in names)} (picture-weighted). This "
+        "is a description, not an accuracy.",
+        "",
+    ]
+
+
 def section_gradcam_latency(lines, t) -> None:
     lines += ["## 7. Grad-CAM check and speed", ""]
     if not t:
@@ -411,7 +497,7 @@ def section_context(lines) -> None:
     ]
 
 
-def section_problems(lines, data, comparison, selection, t) -> None:
+def section_problems(lines, data, comparison, selection, t, ptt=None) -> None:
     lines += ["## 9. What did not work well (stated plainly)", ""]
     items = []
     if comparison and selection:
@@ -457,6 +543,21 @@ def section_problems(lines, data, comparison, selection, t) -> None:
         "The heatmap check only shows that the model looks inside the scan, not that it looks at "
         "the lesion.",
     ]
+    if ptt:
+        names, cm = ptt["classes"], ptt["confusion"]
+        worst = max(
+            ((i, j) for i in range(len(names)) for j in range(len(names)) if i != j),
+            key=lambda ij: cm[ij[0]][ij[1]] / max(sum(cm[ij[0]]), 1),
+        )
+        i, j = worst
+        rf = ptt["roboflow_named_share"]
+        items.append(
+            f"The plane-type model's commonest mistake is naming {names[i].lower()} images "
+            f"{names[j].lower()} ({cm[i][j] / sum(cm[i]):.0%} of them on test). It was tested on "
+            "FETAL_PLANES_DB only; on the study's pictures it almost never names the "
+            f"trans-ventricular plane ({pct(rf.get('Trans-ventricular'))}), which cannot be "
+            "checked without plane labels."
+        )
     lines += [f"- {i}" for i in items] + [""]
 
 
@@ -470,6 +571,9 @@ def main() -> None:
     t = load("test_metrics.json")
     run = load("test_run.json")
     pv = load("plane_check_val.json")
+    ptv = load("plane_type_val.json")
+    ptt = load("plane_type_test.json")
+    ptrun = load("plane_type_test_run.json")
 
     lines = [
         "# Results",
@@ -485,9 +589,10 @@ def main() -> None:
     section_test(lines, t, run)
     section_compare(lines, t, comparison, selection)
     section_plane(lines, pv, t)
+    section_plane_type(lines, ptv, ptt, ptrun)
     section_gradcam_latency(lines, t)
     section_context(lines)
-    section_problems(lines, data, comparison, selection, t)
+    section_problems(lines, data, comparison, selection, t, ptt)
     write_text(DOCS_DIR / "results.md", "\n".join(lines))
     print("wrote", DOCS_DIR / "results.md")
 

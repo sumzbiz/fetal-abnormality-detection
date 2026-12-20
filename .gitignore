@@ -57,3 +57,6 @@ desktop.ini
 # Local app data (audit log, optional stored uploads) and demo sample scans (dataset images)
 userdata/
 samples/
+
+# TypeScript incremental build state
+*.tsbuildinfo

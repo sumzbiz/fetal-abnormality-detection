@@ -12,6 +12,8 @@ export interface Health {
   arch?: string;
   arch_display_name?: string;
   plane_check_version?: string;
+  plane_type_version?: string | null;
+  plane_type_test_accuracy?: number | null;
   temperature?: number;
   referral_threshold?: number;
   plane_threshold?: number;
@@ -35,6 +37,22 @@ export interface Referral {
   threshold: number;
 }
 
+export interface PipelineStats {
+  original_width: number;
+  original_height: number;
+  scan_area_share: number;
+  text_share_of_scan: number;
+  colour_share_of_scan: number;
+  model_input_size: number;
+}
+
+export interface ReportDetails {
+  patient_reference?: string;
+  gestational_age?: string;
+  scan_date?: string;
+  sonographer?: string;
+}
+
 export interface Prediction {
   id: string;
   created_at: string;
@@ -46,6 +64,11 @@ export interface Prediction {
   top3: Score[];
   scores: Score[];
   referral: Referral | null;
+  plane_type: Score[] | null;
+  pipeline: {
+    images: { original?: string | null; found?: string | null; model_input?: string | null };
+    stats: PipelineStats;
+  } | null;
   images: { scan: string | null; heatmap: string | null; overlay: string | null };
   explain: { cam_inside_scan: number | null };
   timings_ms: Record<string, number>;
@@ -55,6 +78,7 @@ export interface Prediction {
     display_name: string;
     temperature: number;
     referral_threshold: number;
+    plane_type_version?: string | null;
   };
   disclaimer: string;
 }
@@ -77,6 +101,8 @@ export interface HistoryItem {
   referral_reason: string | null;
   model_version: string | null;
   timings: Record<string, number> | null;
+  plane_type: string | null;
+  plane_type_probability: number | null;
   clinician_decision: Decision | null;
   clinician_name: string | null;
   clinician_notes: string | null;
@@ -110,6 +136,8 @@ export interface ModelInfo {
   calibration: Json | null;
   threshold: Json | null;
   plane_check: Json | null;
+  plane_type_val: Json | null;
+  plane_type_test: Json | null;
   latency: Json | null;
   dataset: Json | null;
   plane_dataset: Json | null;
@@ -170,6 +198,21 @@ export const api = {
     return new File([blob], sample.file, { type: blob.type || "image/png" });
   },
   reportUrl: (id: string, download = false) => `/api/report/${id}${download ? "?download=true" : ""}`,
+  // Patient details go in the request body, never in the address, and are not stored.
+  reportWithDetails: async (id: string, details: ReportDetails): Promise<Blob> => {
+    let res: Response;
+    try {
+      res = await fetch(`/api/report/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(details),
+      });
+    } catch {
+      throw new ApiError(0, "The FetalScan Check server is not running. Start it with start.bat, then try again.");
+    }
+    if (!res.ok) throw new ApiError(res.status, res.status === 404 ? "This analysis is no longer available." : `The server answered ${res.status}.`);
+    return res.blob();
+  },
 };
 
 export function formatBytes(n: number): string {

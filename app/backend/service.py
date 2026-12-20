@@ -79,6 +79,13 @@ class Service:
             "arch_display_name": p.meta.get("arch_display_name", p.meta["arch"]),
             "plane_check_version": p.plane_meta["model_version"],
             "plane_type_version": (p.plane_type_meta or {}).get("model_version"),
+            "plane_type_test_accuracy": (
+                (_read_json(self.settings.reports_dir / "plane_type_test.json") or {}).get(
+                    "accuracy"
+                )
+                if p.plane_type_meta
+                else None
+            ),
             "temperature": p.temperature,
             "referral_threshold": p.threshold,
             "plane_threshold": p.plane_threshold,

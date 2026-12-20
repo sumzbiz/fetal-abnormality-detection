@@ -11,7 +11,12 @@ pytest.importorskip("onnx")
 from fetalscan import preprocess as pp
 from fetalscan.inference import DISPLAY_SIZE, Pipeline
 from tests.conftest import make_scan, png_bytes
-from tests.tiny_models import CLASSES, write_tiny_models
+from tests.tiny_models import (
+    CLASSES,
+    PLANE_TYPE_LOGITS,
+    PLANE_TYPE_TEMPERATURE,
+    write_tiny_models,
+)
 
 
 @pytest.fixture(scope="module")
@@ -76,3 +81,46 @@ def test_colour_photo_is_rejected(pipeline):
 def test_unreadable_bytes_raise(pipeline):
     with pytest.raises(pp.UnsupportedImageError):
         pipeline.analyse(b"definitely not an image")
+
+
+def test_plane_type_is_optional_and_uses_its_temperature(tmp_path):
+    data = png_bytes(make_scan(seed=3)[0])
+    without = Pipeline(write_tiny_models(tmp_path / "a"), threads=1).analyse(data)
+    assert without.accepted and without.plane_type == []
+    assert "plane_type" not in without.timings_ms
+
+    a = Pipeline(write_tiny_models(tmp_path / "b", plane_type=True), threads=1).analyse(data)
+    assert a.accepted
+    names = [p.display_name for p in a.plane_type]
+    assert names == ["Trans-ventricular", "Trans-cerebellar", "Trans-thalamic"]  # highest first
+    expected = np.exp(np.array(PLANE_TYPE_LOGITS) / PLANE_TYPE_TEMPERATURE)
+    expected /= expected.sum()
+    assert a.plane_type[0].probability == pytest.approx(expected.max(), abs=1e-5)
+    assert sum(p.probability for p in a.plane_type) == pytest.approx(1.0, abs=1e-5)
+    assert "plane_type" in a.timings_ms
+
+
+def test_plane_type_is_not_run_on_rejected_images(tmp_path):
+    pipe = Pipeline(write_tiny_models(tmp_path, plane_says_brain=False, plane_type=True), threads=1)
+    a = pipe.analyse(png_bytes(make_scan(seed=3)[0]))
+    assert not a.accepted and a.plane_type == []
+
+
+def test_step_pictures_and_their_numbers(pipeline):
+    img, fan = make_scan(seed=5)
+    a = pipeline.analyse(png_bytes(img))
+    assert set(a.stages) == {"original", "found", "model_input"}
+    for jpeg in a.stages.values():
+        assert jpeg[:2] == b"\xff\xd8"  # JPEG
+    s = a.stage_stats
+    assert (s["original_width"], s["original_height"]) == (800, 560)
+    assert s["model_input_size"] == 224
+    assert s["scan_area_share"] == pytest.approx(fan.mean(), abs=0.1)
+    assert 0 <= s["text_share_of_scan"] < 0.2 and 0 <= s["colour_share_of_scan"] < 0.2
+
+
+def test_rejected_images_still_get_step_pictures(tmp_path):
+    pipe = Pipeline(write_tiny_models(tmp_path, plane_says_brain=False), threads=1)
+    a = pipe.analyse(png_bytes(make_scan(seed=6)[0]))
+    assert not a.accepted
+    assert set(a.stages) == {"original", "found", "model_input"}

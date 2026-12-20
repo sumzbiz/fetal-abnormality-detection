@@ -190,8 +190,8 @@ def build_report(
         ),
         ("Plane check", "passed" if record["accepted"] else "not passed"),
         (
-            "Plane type (model)",
-            f"{record['plane_type']} ({record['plane_type_probability']:.0%})"
+            "Plane type",
+            f"{record['plane_type']} ({record['plane_type_probability']:.0%}, model)"
             if record.get("plane_type") and record.get("plane_type_probability") is not None
             else "not named",
         ),
