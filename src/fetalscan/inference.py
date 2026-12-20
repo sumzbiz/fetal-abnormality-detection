@@ -1,0 +1,205 @@
+"""The shipped analysis pipeline on ONNX Runtime (no torch).
+
+decode -> colour check -> preprocess -> plane check -> classify (temperature-scaled) -> CAM ->
+referral. The models and their settings live in a model folder:
+
+- ``classifier.onnx`` (outputs ``logits`` and ``features``) and ``classifier.json`` (classes, head
+  weights for the CAM, temperature, referral threshold, version, SHA-256);
+- ``plane_check.onnx`` (output ``logits``: other, brain) and ``plane_check.json`` (threshold).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import os
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from fetalscan import cam as cam_utils
+from fetalscan import preprocess as pp
+from fetalscan.io_utils import read_json
+from fetalscan.metrics import softmax
+from fetalscan.referral import Referral, decide
+
+COLOUR_FRACTION_LIMIT = 0.15  # more coloured pixels than this: a photo, not a grey ultrasound
+DISPLAY_SIZE = 512
+
+
+@dataclass
+class ClassScore:
+    index: int
+    folder: str
+    display_name: str
+    probability: float
+
+
+@dataclass
+class Analysis:
+    accepted: bool
+    rejection_reason: str | None
+    plane_brain_probability: float | None
+    scores: list[ClassScore] = field(default_factory=list)  # all classes, highest first
+    referral: Referral | None = None
+    image_png: bytes = b""  # the preprocessed scan area (grey), DISPLAY_SIZE square
+    heatmap_png: bytes = b""  # RGBA heatmap for the top class, same size
+    overlay_png: bytes = b""  # heatmap blended onto the scan (for the PDF)
+    cam_inside_scan: float | None = None
+    timings_ms: dict[str, float] = field(default_factory=dict)
+    sha256: str = ""
+    file_format: str = ""
+
+    @property
+    def top(self) -> ClassScore | None:
+        return self.scores[0] if self.scores else None
+
+
+def _png(arr: np.ndarray) -> bytes:
+    buf = io.BytesIO()
+    Image.fromarray(arr).save(buf, format="PNG", optimize=False, compress_level=3)
+    return buf.getvalue()
+
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+class Pipeline:
+    def __init__(self, model_dir: str | Path, threads: int | None = None) -> None:
+        import onnxruntime as ort
+
+        model_dir = Path(model_dir)
+        self.meta = read_json(model_dir / "classifier.json")
+        self.plane_meta = read_json(model_dir / "plane_check.json")
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = threads or min(4, os.cpu_count() or 1)
+        opts.inter_op_num_threads = 1
+        providers = ["CPUExecutionProvider"]
+        self.classifier = ort.InferenceSession(
+            str(model_dir / "classifier.onnx"), opts, providers=providers
+        )
+        self.plane = ort.InferenceSession(
+            str(model_dir / "plane_check.onnx"), opts, providers=providers
+        )
+        self.head_weight = np.asarray(self.meta["head"]["weight"], dtype=np.float32)
+        self.classes = self.meta["classes"]
+        self.temperature = float(self.meta.get("temperature", 1.0))
+        self.threshold = float(self.meta.get("referral_threshold", 0.5))
+        self.plane_threshold = float(self.plane_meta["threshold"])
+
+    # The two model calls, also used directly by evaluation scripts on cached images.
+    def plane_probability(self, x: np.ndarray) -> np.ndarray:
+        logits = self.plane.run(["logits"], {"input": x})[0]
+        return softmax(logits)[:, 1]
+
+    def classify(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        logits, features = self.classifier.run(["logits", "features"], {"input": x})
+        return logits, features
+
+    def analyse(self, data: bytes) -> Analysis:
+        t: dict[str, float] = {}
+        start = time.perf_counter()
+        sha = hashlib.sha256(data).hexdigest()
+        decoded = pp.decode_image(data)
+        t["decode"] = time.perf_counter() - start
+
+        colour_share = 0.0 if decoded.colour_mask is None else float(decoded.colour_mask.mean())
+        if colour_share > COLOUR_FRACTION_LIMIT:
+            return Analysis(
+                False,
+                f"This looks like a colour photo ({colour_share:.0%} coloured pixels), not a "
+                "greyscale ultrasound image.",
+                None,
+                timings_ms=_ms(t),
+                sha256=sha,
+                file_format=decoded.fmt,
+            )
+
+        s = time.perf_counter()
+        prep = pp.preprocess_decoded(decoded)
+        x = pp.to_model_input(prep.image)[None]
+        t["preprocess"] = time.perf_counter() - s
+
+        s = time.perf_counter()
+        p_brain = float(self.plane_probability(x)[0])
+        t["plane_check"] = time.perf_counter() - s
+        display = self._display_image(prep)
+        if p_brain < self.plane_threshold:
+            return Analysis(
+                False,
+                "This does not look like an axial fetal brain plane, so it was not classified. "
+                "Upload a trans-thalamic, trans-ventricular or trans-cerebellar view.",
+                p_brain,
+                image_png=_png(display),
+                timings_ms=_ms(t),
+                sha256=sha,
+                file_format=decoded.fmt,
+            )
+
+        s = time.perf_counter()
+        logits, features = self.classify(x)
+        probs = softmax(logits[0], self.temperature)
+        t["classify"] = time.perf_counter() - s
+
+        s = time.perf_counter()
+        order = np.argsort(-probs)
+        scores = [
+            ClassScore(
+                int(i), self.classes[i]["folder"], self.classes[i]["display_name"], float(probs[i])
+            )
+            for i in order
+        ]
+        raw = cam_utils.class_activation_map(features[0], self.head_weight, int(order[0]))
+        scan_u8 = prep.scan_mask.astype(np.uint8) * 255
+        mask_display = _square_crop(scan_u8, prep.crop_box, DISPLAY_SIZE) > 0
+        cam_display, soft = cam_utils.display_map(raw, DISPLAY_SIZE, mask_display)
+        heat = cam_utils.heatmap_rgba(cam_display, soft)  # coloured only inside the scan area
+        side = prep.image.shape[0]
+        mask_224 = _square_crop(scan_u8, prep.crop_box, side) > 0
+        cam224 = cam_utils.scale_cam(raw, (side, side))
+        inside = cam_utils.energy_inside(cam224, mask_224)
+        t["explain"] = time.perf_counter() - s
+
+        referral = decide(
+            scores[0].folder, scores[0].probability, self.threshold, self.meta["normal_class"]
+        )
+        return Analysis(
+            True,
+            None,
+            p_brain,
+            scores,
+            referral,
+            image_png=_png(display),
+            heatmap_png=_png(heat),
+            overlay_png=_png(cam_utils.overlay(display, cam_display, soft)),
+            cam_inside_scan=inside,
+            timings_ms=_ms(t),
+            sha256=sha,
+            file_format=decoded.fmt,
+        )
+
+    @staticmethod
+    def _display_image(prep: pp.Preprocessed) -> np.ndarray:
+        return _square_crop(prep.work_image, prep.crop_box, DISPLAY_SIZE)
+
+
+def _square_crop(img: np.ndarray, box: tuple[int, int, int, int], size: int) -> np.ndarray:
+    """The same crop and padding as the model input, at another size."""
+    import cv2
+
+    x0, y0, x1, y1 = box
+    square = pp.pad_to_square(img[y0:y1, x0:x1])
+    interp = cv2.INTER_AREA if square.shape[0] > size else cv2.INTER_LINEAR
+    return cv2.resize(square, (size, size), interpolation=interp)
+
+
+def _ms(t: dict[str, float]) -> dict[str, float]:
+    return {k: round(v * 1000, 1) for k, v in t.items()}

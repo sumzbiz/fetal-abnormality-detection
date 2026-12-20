@@ -2,7 +2,9 @@
 
 ``uv run python scripts/sweep.py`` trains configs/train/<arch>.yaml for seeds 0, 1 and 2. Each
 run's output goes to logs/train_<arch>_s<seed>.log and a one-line status to logs/sweep.log. A run
-that fails is retried once with half the batch size (in case of GPU memory), then skipped.
+that fails is retried once with half the batch size (in case of GPU memory), then skipped. Runs
+that already finished (their models/checkpoints/<arch>_s<seed>_summary.json exists) are skipped,
+so an interrupted sweep can simply be started again.
 """
 
 from __future__ import annotations
@@ -14,7 +16,7 @@ import sys
 import time
 from datetime import datetime
 
-from fetalscan.paths import CONFIGS_DIR, REPO_ROOT
+from fetalscan.paths import CONFIGS_DIR, MODELS_DIR, REPO_ROOT
 
 DEFAULT_ARCHS = [
     "baseline_cnn",
@@ -62,6 +64,9 @@ def main() -> None:
     log(f"sweep start: {args.archs} x seeds {args.seeds}")
     for arch in args.archs:
         for seed in args.seeds:
+            if (MODELS_DIR / "checkpoints" / f"{arch}_s{seed}_summary.json").exists():
+                log(f"{arch} seed {seed}: already done, skipped")
+                continue
             start = time.perf_counter()
             ok = run(arch, seed)
             if not ok:

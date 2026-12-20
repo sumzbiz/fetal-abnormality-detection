@@ -12,7 +12,9 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 
 import numpy as np
-from sklearn.metrics import precision_recall_fscore_support, roc_auc_score
+
+# scikit-learn is imported inside the functions that need it: the shipped app imports this module
+# for ``softmax`` only and does not install scikit-learn.
 
 
 def softmax(logits: np.ndarray, temperature: float = 1.0) -> np.ndarray:
@@ -35,6 +37,8 @@ def confusion(y_true, y_pred, weights, num_classes: int) -> np.ndarray:
 
 def classification_summary(y_true, y_pred, weights, num_classes: int) -> dict:
     """Accuracy, macro-F1 over the classes present, and per-class precision/recall/F1/support."""
+    from sklearn.metrics import precision_recall_fscore_support
+
     y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
     weights = np.asarray(weights, dtype=float)
     labels = present_labels(y_true, weights)
@@ -99,6 +103,8 @@ def binary_rates(is_abnormal, flagged, weights) -> dict:
 
 
 def weighted_auc(is_abnormal, score, weights) -> float:
+    from sklearn.metrics import roc_auc_score
+
     is_abnormal = np.asarray(is_abnormal, dtype=int)
     if len(np.unique(is_abnormal)) < 2:
         return float("nan")
