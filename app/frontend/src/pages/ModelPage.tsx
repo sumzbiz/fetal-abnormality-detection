@@ -153,12 +153,15 @@ function Headline({ t }: { t: Json }) {
           </p>
         </div>
         <div className="figure">
-          <div className="figure-label">Time per scan on this computer</div>
+          <div className="figure-label">Time per scan, development laptop</div>
           <div className="figure-value num">{n(t.latency_full_pipeline?.threads_4?.median_ms / 1000, 2)} s</div>
           <div className="figure-ci num">
             median with 4 CPU threads, 95th percentile {n(t.latency_full_pipeline?.threads_4?.p95_ms / 1000, 2)} s
           </div>
-          <p className="figure-note">Whole pipeline, from file to heatmap. Target: under 2 s.</p>
+          <p className="figure-note">
+            Whole pipeline, from file to heatmap, measured during the test run. Target: under 2 s. To time the computer
+            you are using, run benchmark.bat in the app folder.
+          </p>
         </div>
         <div className="figure">
           <div className="figure-label">Heatmap inside the scan</div>
