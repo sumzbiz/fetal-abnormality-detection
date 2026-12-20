@@ -86,6 +86,11 @@ def find_uv() -> Path:
     return path
 
 
+def uv_version(uv: Path) -> str:
+    out = run([str(uv), "--version"]).split()  # "uv 0.14.0 (hash date target)"
+    return out[1]
+
+
 def python_version() -> str:
     return ".".join(map(str, sys.version_info[:3]))
 
@@ -132,8 +137,10 @@ def stage(target: Path, uv: Path, meta: dict) -> None:
     target.mkdir(parents=True)
     win = REPO_ROOT / "packaging" / "windows"
     version = python_version()
+    uv_ver = uv_version(uv)
     for name in ["start.bat", "stop.bat", "benchmark.bat", "README_RUN.txt"]:
         data = (win / name).read_bytes().replace(b"@PYTHON_VERSION@", version.encode())
+        data = data.replace(b"@UV_VERSION@", uv_ver.encode())
         data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")  # CRLF for Windows tools
         (target / name).write_bytes(data)
 

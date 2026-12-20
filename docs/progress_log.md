@@ -309,3 +309,37 @@ with a VOI window); errors; no torch import at runtime.
   have timed out on a network with a proxy.
 - CI (GitHub Actions) and Docker were written but cannot run on this laptop (no WSL2 or Docker
   engine); they will run on GitHub after the first push.
+
+## 2026-12-20: M3 results and M4 selection, calibration and threshold
+
+- Sweep finished at 08:46 (18 runs, none failed). Validation macro-F1, mean +- SD over 3 seeds
+  (`reports/val_comparison.json`, `scripts/compare_runs.py`): every model is low and the top four
+  are within noise of each other; table and chart in results.md section 2.
+- Latency of each classifier alone through ONNX Runtime, 4 threads: all far under the 2 s limit
+  (`reports/latency_candidates.json`, `scripts/benchmark_latency.py`).
+- Selection by the rule fixed before training (`scripts/select_model.py`): ConvNeXt-Tiny had the
+  highest mean, DenseNet-121, EfficientNet-B0 and MobileNetV3-Large were within one SD of it, so
+  the fastest of those was taken: **MobileNetV3-Large, seed 2**. The deck names ResNet-50 and
+  EfficientNet-B0, so `docs/deck_updates.md` lists the slide changes. ResNet-50 had the lowest
+  validation macro-F1 of the six.
+- ONNX export: largest logit difference to PyTorch 2.5e-6 (classifier) and 9.2e-7 (plane check).
+- Temperature scaling on validation (`scripts/calibrate.py`): T = 1.75; ECE and NLL fell a little
+  (`reports/calibration.json`). With 33 validation pictures the reliability bins are sparse.
+- Referral threshold (`scripts/choose_threshold.py`): the plan's rule (smallest t that refers at
+  least 97 % of abnormal validation pictures) returned **t = 0**, because the model called no
+  abnormal validation picture normal. That would switch the confidence clause off completely, and
+  18 abnormal validation pictures cannot resolve a 97 % target (one miss is 94 %). Decision, made
+  after seeing this validation result and **before any test data was used**: a floor of 0.5. Below
+  0.5 the calibrated probability of some anomaly (1 - P(normal)) exceeds P(normal) even when
+  normal is the single most likely of the 16 classes, so a screening tool should refer. The floor
+  is a decision boundary, not a fitted value, and it can only add referrals. On validation it
+  keeps every abnormal picture referred and refers about 10 % of normal pictures instead of about
+  1 % (`reports/referral_threshold.json`). Released threshold: 0.5.
+- evaluate.py got `--rehearse`: the identical code on the validation split, output to
+  .cache/rehearsal/ only. The rehearsal ran end to end and found three label bugs in the figures
+  (tiny shares printed as 0 %, empty rows not greyed in the new counts matrix, percentages cut
+  off in the heatmap grid); fixed before the test run. It also showed that most heatmaps sit on
+  brain anatomy but some sit on the sector edge or the near field under the probe.
+- Spec items added: a counts confusion matrix next to the normalised one; start.bat installs uv
+  with its official installer (same version, into tools\, PATH untouched) if the bundled
+  tools\uv.exe is missing in the normal package.

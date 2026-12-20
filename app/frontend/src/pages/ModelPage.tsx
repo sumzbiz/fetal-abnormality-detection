@@ -221,8 +221,10 @@ function Referral({ t, threshold }: { t: Json; threshold: Json }) {
       <h2 id="h-referral">The referral rule</h2>
       <p className="lede">
         Refer when the top class is not normal, or when "normal" comes with a confidence below the threshold. Missing
-        an abnormal scan costs more than an extra referral, so the threshold was set on validation scans as the lowest
-        value that refers at least {threshold ? pct(threshold.target_sensitivity) : "97%"} of abnormal pictures.
+        an abnormal scan costs more than an extra referral, so the threshold is the lowest value that refers at least{" "}
+        {threshold ? pct(threshold.target_sensitivity) : "97%"} of abnormal validation pictures, but never below{" "}
+        {threshold?.floor !== undefined ? pct(threshold.floor) : "50%"}: under that, the calibrated chance of some
+        anomaly is larger than the chance of normal, even when normal is the single most likely class.
       </p>
       <div className="grid-2">
         <div className="card">
@@ -230,7 +232,7 @@ function Referral({ t, threshold }: { t: Json; threshold: Json }) {
           <p className="sub">
             {threshold
               ? threshold.reached
-                ? `Chosen threshold ${pct(threshold.chosen.threshold)}: ${pct(threshold.chosen.sensitivity)} of abnormal and ${pct(threshold.chosen.normal_referred)} of normal validation pictures referred.`
+                ? `Chosen threshold ${pct(threshold.chosen.threshold)}: ${pct(threshold.chosen.sensitivity)} of abnormal and ${pct(threshold.chosen.normal_referred)} of normal validation pictures referred.${threshold.floor_applied ? ` The ${pct(threshold.target_sensitivity)} rule alone gave ${pct(threshold.rule_threshold)}, because no abnormal validation picture was called normal; the ${pct(threshold.floor)} floor applies.` : ""}`
                 : `The target was not reachable on validation; the highest threshold was used (${pct(threshold.chosen.threshold)}).`
               : ""}
           </p>

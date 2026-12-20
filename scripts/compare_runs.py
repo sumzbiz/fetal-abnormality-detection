@@ -74,6 +74,8 @@ def main() -> None:
     for i, arch in enumerate(reversed(order)):
         row = table[arch]
         ax.barh(i, row["val_macro_f1_mean"], height=0.42, color=plots.SERIES_1, zorder=2)
+        mean, spread = row["val_macro_f1_mean"], row["val_macro_f1_sd"]
+        ax.plot([mean - spread, mean + spread], [i, i], color=plots.INK, linewidth=1.5, zorder=2.5)
         ax.scatter(
             row["val_macro_f1"],
             [i] * len(row["val_macro_f1"]),
@@ -84,16 +86,17 @@ def main() -> None:
             linewidth=1.2,
         )
         ax.annotate(
-            f"{row['val_macro_f1_mean']:.2f} ± {row['val_macro_f1_sd']:.2f}",
-            (max(row["val_macro_f1"] + [row["val_macro_f1_mean"]]) + 0.015, i),
+            f"{mean:.3f} ± {spread:.3f}",
+            (max([*row["val_macro_f1"], mean + spread]) + 0.025, i),
             va="center",
             color=plots.INK,
             fontsize=9,
         )
     ax.set_yticks(range(len(order)), [table[a]["display_name"] for a in reversed(order)])
-    ax.set_xlim(0, 1)
+    top = max(max([*table[a]["val_macro_f1"]]) for a in order)
+    ax.set_xlim(0, max(0.5, round(top + 0.2, 1)))  # room for the labels; bars start at 0
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel("Validation macro-F1 (bar: mean over seeds; dots: each seed)")
+    ax.set_xlabel("Validation macro-F1 (bar: mean of 3 seeds; dots: each seed; line: ± 1 SD)")
     ax.set_title("Model comparison on the validation split")
     fig.savefig(FIGURES_DIR / "val_macro_f1.png")
     print(f"{'architecture':28s} {'val macro-F1':>16s} {'val accuracy':>16s} {'min':>6s}")

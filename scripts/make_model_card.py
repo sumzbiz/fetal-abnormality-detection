@@ -6,6 +6,7 @@ script types none of its own. Usage: uv run python scripts/make_model_card.py
 
 from __future__ import annotations
 
+from fetalscan.export import OPSET
 from fetalscan.io_utils import read_json, read_yaml, write_text
 from fetalscan.paths import CONFIGS_DIR, DOCS_DIR, MODELS_DIR, REPORTS_DIR
 
@@ -51,15 +52,22 @@ def model_card(meta, plane, selection, comparison, latency, cal, thr, test, data
         "",
         f"- Version: `{meta['model_version']}`; architecture: {meta['arch_display_name']} "
         f"(timm `{TIMM_IDS.get(arch, arch)}`), seed {meta['seed']}, best epoch {meta['best_epoch']}.",
-        f"- Parameters: {lat.get('parameters_millions', 'n/a')} M; ONNX opset 18, file "
+        f"- Parameters: {lat.get('parameters_millions', 'n/a')} M; ONNX opset {OPSET}, file "
         f"`{meta['onnx_file']}` (SHA-256 `{meta['onnx_sha256'][:16]}...`).",
         f"- Input: one {meta['input']['size']} x {meta['input']['size']} greyscale image (preprocessed "
-        "scan area), repeated to 3 channels with ImageNet normalisation. Outputs: 16 logits and "
-        "the last feature map.",
+        f"scan area), repeated to 3 channels with ImageNet normalisation. Outputs: "
+        f"{len(meta['classes'])} logits and the last feature map.",
         "- Head: feature map -> global average pooling -> dropout -> linear, so the class "
         "activation map is exact (equal to Grad-CAM after scaling; tested).",
         f"- Calibration: temperature T = {meta['temperature']:.3f} (scripts/calibrate.py). "
-        f"Referral threshold {meta['referral_threshold']:.3f} (scripts/choose_threshold.py).",
+        f"Referral threshold {meta['referral_threshold']:.3f} (scripts/choose_threshold.py"
+        + (
+            f"; the 97 % rule alone gave {thr['rule_threshold']:.3f} and the "
+            f"{thr['floor']:.1f} floor applies, see results.md section 3"
+            if thr and thr.get("floor_applied")
+            else ""
+        )
+        + ").",
         f"- Preprocessing version {meta['preprocess_version']}, fingerprint "
         f"`{meta['preprocess_fingerprint']}` (the same code at training and run time).",
         f"- Plane check: `{plane['model_version']}` ({plane.get('arch_display_name', plane.get('arch'))}), "

@@ -22,6 +22,9 @@ echo   FetalScan Check - research prototype for decision support
 echo   ---------------------------------------------------------
 echo.
 
+rem uv.exe ships in tools\. If it is missing, for example removed by an antivirus, the normal
+rem package installs the same uv version with its official installer into tools\ (PATH unchanged).
+if not exist "%UV%" if not exist "%APP%wheelhouse" call :install_uv
 if not exist "%UV%" (
   echo   The file tools\uv.exe is missing. Extract the whole zip again and retry.
   goto :fail
@@ -100,6 +103,16 @@ rmdir /s /q "%VENV%" >nul 2>&1
 echo.
 pause
 exit /b 1
+
+:install_uv
+echo   tools\uv.exe is missing. Installing uv @UV_VERSION@ with its official installer...
+setlocal
+set "UV_INSTALL_DIR=%APP%tools"
+set "UV_NO_MODIFY_PATH=1"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://astral.sh/uv/@UV_VERSION@/install.ps1 | iex" >> "%APP%logs\setup.log" 2>&1
+endlocal
+if not exist "%UV%" if exist "%APP%tools\bin\uv.exe" copy /y "%APP%tools\bin\uv.exe" "%UV%" >nul
+exit /b 0
 
 :end
 endlocal

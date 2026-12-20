@@ -261,12 +261,23 @@ def gradcam_grid(test, res, names, probs, path) -> None:
         x, yy = (k % cols) * tile, (k // cols) * (tile + label_h)
         sheet.paste(Image.fromarray(img).resize((tile, tile)), (x, yy + label_h))
         ok = "correct" if top[i] == y[i] else "WRONG"
+        conf = f" {probs[i].max():.0%}"
+        room = 34 - len(ok) - 2 - len(conf)
+        name = names[top[i]] if len(names[top[i]]) <= room else names[top[i]][: room - 1] + "."
         draw.text((x + 3, yy + 2), f"true: {names[y[i]]}"[:34], fill=(0, 0, 0))
-        draw.text(
-            (x + 3, yy + 15), f"{ok}: {names[top[i]]} {probs[i].max():.0%}"[:34], fill=(0, 0, 0)
-        )
+        draw.text((x + 3, yy + 15), f"{ok}: {name}{conf}", fill=(0, 0, 0))
     path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(path)
+
+
+def share_label(v: float) -> str:
+    return "<1%" if v < 0.005 else f"{v:.0%}"
+
+
+def count_label(v: float) -> str:
+    if v < 0.05:
+        return "<0.1"
+    return f"{v:.0f}" if v >= 0.5 and abs(v - round(v)) < 0.05 else f"{v:.1f}"
 
 
 def figures(summary, names, y, probs, w, boot, fig_dir: Path, split: str = "test") -> None:
@@ -297,7 +308,7 @@ def figures(summary, names, y, probs, w, boot, fig_dir: Path, split: str = "test
                 ax.text(
                     j,
                     i,
-                    f"{share[i, j]:.0%}",
+                    share_label(share[i, j]),
                     ha="center",
                     va="center",
                     fontsize=7,
@@ -310,6 +321,45 @@ def figures(summary, names, y, probs, w, boot, fig_dir: Path, split: str = "test
     ax.set_ylabel(f"True class ({split} pictures)")
     ax.set_title(f"Confusion matrix ({split}): share of each true class's pictures")
     fig.savefig(fig_dir / f"confusion_matrix_{split}.png")
+    plots.plt.close(fig)
+
+    # The same matrix as counts. Each file weighs 1 / copies of its picture, so a picture whose
+    # copies were suggested differently splits its one count between cells (hence decimals).
+    fig, ax = plots.plt.subplots(figsize=(9.6, 8.4))
+    ax.imshow(share, cmap=plots.BLUES, vmin=0, vmax=1)
+    for i in range(k):
+        if support[i] == 0:
+            ax.axhspan(i - 0.5, i + 0.5, color="#f2f2f2", zorder=2)
+            ax.text(
+                k / 2,
+                i,
+                f"no {split} pictures: not measurable",
+                ha="center",
+                va="center",
+                fontsize=8,
+                color=plots.INK_2,
+                zorder=3,
+            )
+            continue
+        for j in range(k):
+            if cm[i, j] > 0:
+                v = cm[i, j]
+                ax.text(
+                    j,
+                    i,
+                    count_label(v),
+                    ha="center",
+                    va="center",
+                    fontsize=7,
+                    color="#ffffff" if share[i, j] > 0.55 else plots.INK,
+                )
+    ax.set_xticks(range(k), names, rotation=60, ha="right", fontsize=8)
+    ax.set_yticks(range(k), [f"{n} ({support[i]:.0f})" for i, n in enumerate(names)], fontsize=8)
+    ax.grid(False)
+    ax.set_xlabel("Model suggestion")
+    ax.set_ylabel(f"True class ({split} pictures)")
+    ax.set_title(f"Confusion matrix ({split}): picture counts (colour = share of the row)")
+    fig.savefig(fig_dir / f"confusion_matrix_counts_{split}.png")
     plots.plt.close(fig)
 
     from sklearn.metrics import roc_curve

@@ -5,8 +5,16 @@ with calibrated confidence below the threshold t. Raising t refers more scans: i
 more abnormal scans, at the cost of referring more normal ones.
 
 Rule fixed in the plan: the smallest t at which at least 97 % of the abnormal validation pictures
-are referred (picture-weighted). Writes t into models/release/classifier.json, the trade-off curve
-to reports/referral_threshold.json and reports/figures/referral_tradeoff_val.png.
+are referred (picture-weighted).
+
+Floor added on 2026-12-20, after the rule returned t = 0 on validation and before the test run:
+t is at least 0.5. With 16 classes "normal" can be the single most likely class while most of the
+probability lies on the anomalies together; below 0.5 the calibrated probability of some anomaly,
+1 - P(normal), is larger than P(normal), and a screening tool should then refer. The floor is a
+decision boundary, not a value fitted to data, and it can only add referrals.
+
+Writes t into models/release/classifier.json, the trade-off curve to
+reports/referral_threshold.json and reports/figures/referral_tradeoff_val.png.
 """
 
 from __future__ import annotations
@@ -21,6 +29,12 @@ from fetalscan.metrics import softmax
 from fetalscan.paths import FIGURES_DIR, MODELS_DIR, REPORTS_DIR
 
 RELEASE_DIR = MODELS_DIR / "release"
+FLOOR = 0.5  # refer whenever P(normal) < 1 - P(normal); see the docstring
+FLOOR_REASON = (
+    "Below 0.5 the calibrated probability of some anomaly (1 - P(normal)) exceeds P(normal), "
+    "even when normal is the single most likely of the 16 classes; a screening tool should refer. "
+    "Added after the plan's rule gave 0 on validation, before the test run."
+)
 
 
 def referral_curve(probs: np.ndarray, y: np.ndarray, w: np.ndarray, normal: int, grid: np.ndarray):
@@ -57,7 +71,9 @@ def main() -> None:
     grid = np.round(np.linspace(0, 1, 201), 3)
     curve = referral_curve(probs, y, w, normal, grid)
     reaching = [r for r in curve if r["sensitivity"] >= args.target_sensitivity - 1e-12]
-    chosen = reaching[0] if reaching else curve[-1]
+    by_rule = reaching[0] if reaching else curve[-1]
+    final_t = max(by_rule["threshold"], FLOOR)
+    chosen = min(curve, key=lambda r: abs(r["threshold"] - final_t))
     meta.update({"referral_threshold": chosen["threshold"], "threshold_chosen": True})
     write_json(meta_path, meta)
     write_json(
@@ -68,6 +84,11 @@ def main() -> None:
             "split": "val",
             "target_sensitivity": args.target_sensitivity,
             "reached": bool(reaching),
+            "rule_threshold": by_rule["threshold"],
+            "by_rule": by_rule,
+            "floor": FLOOR,
+            "floor_reason": FLOOR_REASON,
+            "floor_applied": by_rule["threshold"] < FLOOR,
             "chosen": chosen,
             "at_zero_threshold": curve[0],
             "curve": curve,
@@ -75,6 +96,7 @@ def main() -> None:
             "normal_val_pictures": float(w[y == normal].sum()),
         },
     )
+    print(f"plan's rule: t = {by_rule['threshold']:.3f}; floor {FLOOR}")
     print(
         f"threshold {chosen['threshold']:.3f}: val sensitivity {chosen['sensitivity']:.3f}, "
         f"normals referred {chosen['normal_referred']:.3f}, referral rate {chosen['referral_rate']:.3f}"
@@ -91,16 +113,32 @@ def main() -> None:
         color=plots.INK,
         fontsize=9,
     )
-    mid = curve[len(curve) // 2]
+    # Label the orange curve where it climbs: just right of and below the point at t = 0.66.
+    at = min(curve, key=lambda r: abs(r["threshold"] - 0.66))
     ax.annotate(
         "normal pictures referred",
-        (0.5, mid["normal_referred"] + 0.03),
+        (0.67, max(at["normal_referred"] - 0.2, 0.08)),
         color=plots.INK,
         fontsize=9,
     )
-    plots.reference_line(
-        ax, chosen["threshold"], f"chosen t = {chosen['threshold']:.2f}", horizontal=False
+    ax.axvline(
+        chosen["threshold"], color=plots.INK_2, linewidth=1.5, linestyle=(0, (6, 4)), zorder=1
     )
+    ax.annotate(
+        f"chosen t = {chosen['threshold']:.2f}",
+        (chosen["threshold"] - 0.012, 0.55),
+        ha="right",
+        va="center",
+        color=plots.INK_2,
+        fontsize=9,
+    )
+    if by_rule["threshold"] != chosen["threshold"]:
+        ax.annotate(
+            f"97 % rule alone: t = {by_rule['threshold']:.2f}",
+            (by_rule["threshold"] + 0.01, 0.12),
+            color=plots.INK_2,
+            fontsize=8,
+        )
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.05)
     ax.set_xlabel("Referral threshold on the confidence of a 'normal' suggestion")

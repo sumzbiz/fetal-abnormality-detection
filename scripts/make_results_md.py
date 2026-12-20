@@ -105,7 +105,8 @@ def section_validation(lines, comparison, selection, latency) -> None:
         ]
 
 
-def section_calibration(lines, cal, thr) -> None:
+def section_calibration(lines, cal, thr, data) -> None:
+    n_val = data["totals"]["split"]["val"]["images"] if data else None
     lines += ["## 3. Calibration and the referral threshold (validation)", ""]
     if cal:
         lines += [
@@ -115,8 +116,9 @@ def section_calibration(lines, cal, thr) -> None:
             f"- Temperature T = {num(cal['temperature'], 3)} fitted on validation logits "
             f"(picture-weighted NLL {num(cal['nll_before'], 3)} -> {num(cal['nll_after'], 3)}).",
             f"- Expected calibration error ({cal['bins']} bins): {num(cal['ece_before'], 3)} before, "
-            f"{num(cal['ece_after'], 3)} after. With 33 validation pictures the bins are sparse, so "
-            "ECE is a rough guide.",
+            f"{num(cal['ece_after'], 3)} after. "
+            + (f"With {n_val} validation pictures" if n_val else "With so few validation pictures")
+            + " the bins are sparse, so ECE is a rough guide.",
             "",
         ]
     else:
@@ -135,6 +137,15 @@ def section_calibration(lines, cal, thr) -> None:
             f"**{num(c['threshold'], 3)}**: {pct(c['sensitivity'])} of abnormal and "
             f"{pct(c['normal_referred'])} of normal validation pictures referred "
             f"(overall referral rate {pct(c['referral_rate'])}).",
+            *(
+                [
+                    f"- The {pct(thr['target_sensitivity'], 0)} rule alone gave "
+                    f"{num(thr['rule_threshold'], 3)}. A floor of {num(thr['floor'], 2)} was added "
+                    f"after that result and before the test run: {thr['floor_reason']}"
+                ]
+                if thr.get("floor_applied")
+                else []
+            ),
             f"- At threshold 0 (refer only non-normal suggestions): sensitivity "
             f"{pct(thr['at_zero_threshold']['sensitivity'])}, normal referred "
             f"{pct(thr['at_zero_threshold']['normal_referred'])}.",
@@ -170,7 +181,7 @@ def section_test(lines, t, run) -> None:
         "",
         "| Measure | Value | 95 % CI |",
         "|---|---|---|",
-        f"| Accuracy, 16 classes | {pct(t['accuracy'])} | {ci(c.get('accuracy'))} |",
+        f"| Accuracy, {len(t['classes'])} classes | {pct(t['accuracy'])} | {ci(c.get('accuracy'))} |",
         f"| Macro-F1 over the {len(t['macro_f1_classes'])} classes present | "
         f"{num(t['macro_f1'], 3)} | {ci(c.get('macro_f1'))} |",
         f"| Normal vs abnormal: sensitivity (top class not normal) | {pct(nva['sensitivity'])} "
@@ -200,7 +211,10 @@ def section_test(lines, t, run) -> None:
         )
         + ".",
         "",
-        "Figures: [confusion_matrix_test.png](../reports/figures/confusion_matrix_test.png), "
+        "Figures: [confusion_matrix_test.png](../reports/figures/confusion_matrix_test.png) "
+        "(share of each row), "
+        "[confusion_matrix_counts_test.png](../reports/figures/confusion_matrix_counts_test.png) "
+        "(picture counts), "
         "[per_class_recall_test.png](../reports/figures/per_class_recall_test.png), "
         "[roc_test.png](../reports/figures/roc_test.png). The Grad-CAM grid "
         "(`reports/figures/scans/gradcam_test_grid.png`) shows dataset images and is kept out of "
@@ -265,8 +279,9 @@ def section_plane(lines, pv, t) -> None:
             "",
             f"- {pv['arch']} trained on FETAL_PLANES_DB brain planes (+ Roboflow training files) vs "
             f"other planes; best epoch {b['epoch']}; FPDB validation AUC {num(b['fpdb_val_auc'], 4)}.",
-            f"- Threshold {num(b['threshold'], 3)} (set so that about 99 % of validation brain images "
-            f"pass): FPDB validation brain accepted {pct(b['fpdb_val_brain_accepted'])}, other planes "
+            f"- Threshold {num(b['threshold'], 3)} (the highest value that still accepts at least "
+            f"{pct(pv['accept_target'], 0)} of the brain images in both validation sources): FPDB "
+            f"validation brain accepted {pct(b['fpdb_val_brain_accepted'])}, other planes "
             f"rejected {pct(b['fpdb_val_other_rejected'])}, Roboflow validation pictures accepted "
             f"{pct(b['roboflow_val_accepted'])}.",
             "",
@@ -334,10 +349,19 @@ def section_problems(lines, data, comparison, selection, t) -> None:
     items = []
     if comparison and selection:
         a = comparison["architectures"][selection["chosen_arch"]]
+        why = ""
+        if data:
+            train = data["totals"]["split"]["train"]["images"]
+            counts = [
+                c["split"]["train"]["images"] for k, c in data["per_class"].items() if k != "normal"
+            ]
+            why = (
+                f" With {train} training pictures in all, each anomaly class has between "
+                f"{min(counts)} and {max(counts)} training pictures."
+            )
         items.append(
             f"Validation macro-F1 of the chosen model is {num(a['val_macro_f1_mean'], 3)} ± "
-            f"{num(a['val_macro_f1_sd'], 3)}. That is low: with about 141 training pictures, most "
-            "anomaly classes have between 1 and 14 examples."
+            f"{num(a['val_macro_f1_sd'], 3)}, which is low." + why
         )
     if t:
         unmeasured = [c["display_name"] for c in t["classes"] if not c["measurable"]]
@@ -350,9 +374,12 @@ def section_problems(lines, data, comparison, selection, t) -> None:
             "patients could give quite different numbers."
         )
     if data:
+        tot = data["totals"]
+        used = sum(v["images"] for v in tot["split"].values())
         items.append(
             "Many files in the public dataset are flipped, stretched or re-coloured copies of the "
-            "same picture; after grouping, the real amount of data is about a tenth of the file count."
+            f"same picture: after grouping, {used} distinct pictures remain from {tot['files']:,} "
+            f"files ({used / tot['files']:.0%})."
         )
     items += [
         "There are no patient identifiers; cases were reconstructed from file names and image "
@@ -384,7 +411,7 @@ def main() -> None:
     ]
     section_data(lines, data)
     section_validation(lines, comparison, selection, latency)
-    section_calibration(lines, cal, thr)
+    section_calibration(lines, cal, thr, data)
     section_test(lines, t, run)
     section_compare(lines, t)
     section_plane(lines, pv, t)

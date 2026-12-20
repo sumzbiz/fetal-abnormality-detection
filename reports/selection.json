@@ -1,0 +1,17 @@
+{
+  "produced_by": "scripts/select_model.py",
+  "rule": "highest mean validation macro-F1 among architectures under 2 s (4 threads); if others are within 1 SD of the top, the fastest of those; best seed by validation macro-F1 then loss",
+  "top_by_val_macro_f1": "convnext_tiny",
+  "within_one_sd_of_top": [
+    "convnext_tiny",
+    "densenet121",
+    "efficientnet_b0",
+    "mobilenetv3_large"
+  ],
+  "chosen_arch": "mobilenetv3_large",
+  "chosen_seed": 2,
+  "checkpoint": "models/checkpoints/mobilenetv3_large_s2.pt",
+  "chosen_val_macro_f1_mean": 0.24960856208354043,
+  "chosen_val_macro_f1_sd": 0.012114421046464511,
+  "chosen_latency_ms_4_threads": 3.938899999639034
+}

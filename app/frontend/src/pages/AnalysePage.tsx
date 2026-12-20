@@ -595,8 +595,9 @@ function ResultPanel({
           <div className="rule-card">
             <strong>Referral rule.</strong> The app advises referral to a fetal medicine specialist when
             the model's top class is not normal, or when it suggests normal with a calibrated confidence
-            below {threshold !== undefined ? pct(threshold) : "the threshold"}. The threshold was
-            chosen on validation data to favour catching abnormal scans.
+            below {threshold !== undefined ? pct(threshold) : "the threshold"}. The threshold is set on
+            validation data to favour catching abnormal scans and is never below 50%: under that, some
+            anomaly is more likely than normal.
           </div>
         </div>
       )}

@@ -1,0 +1,1239 @@
+{
+  "produced_by": "scripts/choose_threshold.py",
+  "model_version": "mobilenetv3_large-s2-20261220-42c27fad",
+  "split": "val",
+  "target_sensitivity": 0.97,
+  "reached": true,
+  "rule_threshold": 0.0,
+  "by_rule": {
+    "threshold": 0.0,
+    "sensitivity": 1.0,
+    "normal_referred": 0.00735042735042735,
+    "referral_rate": 0.5487956487956487
+  },
+  "floor": 0.5,
+  "floor_reason": "Below 0.5 the calibrated probability of some anomaly (1 - P(normal)) exceeds P(normal), even when normal is the single most likely of the 16 classes; a screening tool should refer. Added after the plan's rule gave 0 on validation, before the test run.",
+  "floor_applied": true,
+  "chosen": {
+    "threshold": 0.5,
+    "sensitivity": 1.0,
+    "normal_referred": 0.10273504273504272,
+    "referral_rate": 0.592152292152292
+  },
+  "at_zero_threshold": {
+    "threshold": 0.0,
+    "sensitivity": 1.0,
+    "normal_referred": 0.00735042735042735,
+    "referral_rate": 0.5487956487956487
+  },
+  "curve": [
+    {
+      "threshold": 0.0,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.005,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.01,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.015,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.02,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.025,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.03,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.035,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.04,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.045,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.05,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.055,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.06,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.065,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.07,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.075,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.08,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.085,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.09,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.095,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.1,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.105,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.11,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.115,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.12,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.125,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.13,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.135,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.14,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.145,
+      "sensitivity": 1.0,
+      "normal_referred": 0.00735042735042735,
+      "referral_rate": 0.5487956487956487
+    },
+    {
+      "threshold": 0.15,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.155,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.16,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.165,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.17,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.175,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.18,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.185,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.19,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.195,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.2,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.205,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.21,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.215,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.22,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.225,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.23,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.235,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.24,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.245,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.25,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.255,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.26,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.265,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.27,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.275,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.28,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.285,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.29,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.295,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.3,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.305,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.31,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.315,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.32,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.325,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.33,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.335,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.34,
+      "sensitivity": 1.0,
+      "normal_referred": 0.02957264957264957,
+      "referral_rate": 0.5588966588966588
+    },
+    {
+      "threshold": 0.345,
+      "sensitivity": 1.0,
+      "normal_referred": 0.031794871794871796,
+      "referral_rate": 0.5599067599067599
+    },
+    {
+      "threshold": 0.35,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03401709401709401,
+      "referral_rate": 0.5609168609168609
+    },
+    {
+      "threshold": 0.355,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03401709401709401,
+      "referral_rate": 0.5609168609168609
+    },
+    {
+      "threshold": 0.36,
+      "sensitivity": 1.0,
+      "normal_referred": 0.036239316239316234,
+      "referral_rate": 0.5619269619269619
+    },
+    {
+      "threshold": 0.365,
+      "sensitivity": 1.0,
+      "normal_referred": 0.036239316239316234,
+      "referral_rate": 0.5619269619269619
+    },
+    {
+      "threshold": 0.37,
+      "sensitivity": 1.0,
+      "normal_referred": 0.036239316239316234,
+      "referral_rate": 0.5619269619269619
+    },
+    {
+      "threshold": 0.375,
+      "sensitivity": 1.0,
+      "normal_referred": 0.036239316239316234,
+      "referral_rate": 0.5619269619269619
+    },
+    {
+      "threshold": 0.38,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03846153846153846,
+      "referral_rate": 0.5629370629370629
+    },
+    {
+      "threshold": 0.385,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03846153846153846,
+      "referral_rate": 0.5629370629370629
+    },
+    {
+      "threshold": 0.39,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03846153846153846,
+      "referral_rate": 0.5629370629370629
+    },
+    {
+      "threshold": 0.395,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03846153846153846,
+      "referral_rate": 0.5629370629370629
+    },
+    {
+      "threshold": 0.4,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03846153846153846,
+      "referral_rate": 0.5629370629370629
+    },
+    {
+      "threshold": 0.405,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03846153846153846,
+      "referral_rate": 0.5629370629370629
+    },
+    {
+      "threshold": 0.41,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03846153846153846,
+      "referral_rate": 0.5629370629370629
+    },
+    {
+      "threshold": 0.415,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03846153846153846,
+      "referral_rate": 0.5629370629370629
+    },
+    {
+      "threshold": 0.42,
+      "sensitivity": 1.0,
+      "normal_referred": 0.03846153846153846,
+      "referral_rate": 0.5629370629370629
+    },
+    {
+      "threshold": 0.425,
+      "sensitivity": 1.0,
+      "normal_referred": 0.04358974358974358,
+      "referral_rate": 0.5652680652680653
+    },
+    {
+      "threshold": 0.43,
+      "sensitivity": 1.0,
+      "normal_referred": 0.04358974358974358,
+      "referral_rate": 0.5652680652680653
+    },
+    {
+      "threshold": 0.435,
+      "sensitivity": 1.0,
+      "normal_referred": 0.050940170940170934,
+      "referral_rate": 0.5686091686091687
+    },
+    {
+      "threshold": 0.44,
+      "sensitivity": 1.0,
+      "normal_referred": 0.050940170940170934,
+      "referral_rate": 0.5686091686091687
+    },
+    {
+      "threshold": 0.445,
+      "sensitivity": 1.0,
+      "normal_referred": 0.050940170940170934,
+      "referral_rate": 0.5686091686091687
+    },
+    {
+      "threshold": 0.45,
+      "sensitivity": 1.0,
+      "normal_referred": 0.050940170940170934,
+      "referral_rate": 0.5686091686091687
+    },
+    {
+      "threshold": 0.455,
+      "sensitivity": 1.0,
+      "normal_referred": 0.050940170940170934,
+      "referral_rate": 0.5686091686091687
+    },
+    {
+      "threshold": 0.46,
+      "sensitivity": 1.0,
+      "normal_referred": 0.05316239316239316,
+      "referral_rate": 0.5696192696192696
+    },
+    {
+      "threshold": 0.465,
+      "sensitivity": 1.0,
+      "normal_referred": 0.05316239316239316,
+      "referral_rate": 0.5696192696192696
+    },
+    {
+      "threshold": 0.47,
+      "sensitivity": 1.0,
+      "normal_referred": 0.05316239316239316,
+      "referral_rate": 0.5696192696192696
+    },
+    {
+      "threshold": 0.475,
+      "sensitivity": 1.0,
+      "normal_referred": 0.05316239316239316,
+      "referral_rate": 0.5696192696192696
+    },
+    {
+      "threshold": 0.48,
+      "sensitivity": 1.0,
+      "normal_referred": 0.05316239316239316,
+      "referral_rate": 0.5696192696192696
+    },
+    {
+      "threshold": 0.485,
+      "sensitivity": 1.0,
+      "normal_referred": 0.05829059829059828,
+      "referral_rate": 0.5719502719502719
+    },
+    {
+      "threshold": 0.49,
+      "sensitivity": 1.0,
+      "normal_referred": 0.05829059829059828,
+      "referral_rate": 0.5719502719502719
+    },
+    {
+      "threshold": 0.495,
+      "sensitivity": 1.0,
+      "normal_referred": 0.05829059829059828,
+      "referral_rate": 0.5719502719502719
+    },
+    {
+      "threshold": 0.5,
+      "sensitivity": 1.0,
+      "normal_referred": 0.10273504273504272,
+      "referral_rate": 0.592152292152292
+    },
+    {
+      "threshold": 0.505,
+      "sensitivity": 1.0,
+      "normal_referred": 0.10273504273504272,
+      "referral_rate": 0.592152292152292
+    },
+    {
+      "threshold": 0.51,
+      "sensitivity": 1.0,
+      "normal_referred": 0.10273504273504272,
+      "referral_rate": 0.592152292152292
+    },
+    {
+      "threshold": 0.515,
+      "sensitivity": 1.0,
+      "normal_referred": 0.10273504273504272,
+      "referral_rate": 0.592152292152292
+    },
+    {
+      "threshold": 0.52,
+      "sensitivity": 1.0,
+      "normal_referred": 0.10273504273504272,
+      "referral_rate": 0.592152292152292
+    },
+    {
+      "threshold": 0.525,
+      "sensitivity": 1.0,
+      "normal_referred": 0.12495726495726495,
+      "referral_rate": 0.6022533022533022
+    },
+    {
+      "threshold": 0.53,
+      "sensitivity": 1.0,
+      "normal_referred": 0.12495726495726495,
+      "referral_rate": 0.6022533022533022
+    },
+    {
+      "threshold": 0.535,
+      "sensitivity": 1.0,
+      "normal_referred": 0.12495726495726495,
+      "referral_rate": 0.6022533022533022
+    },
+    {
+      "threshold": 0.54,
+      "sensitivity": 1.0,
+      "normal_referred": 0.19162393162393163,
+      "referral_rate": 0.6325563325563325
+    },
+    {
+      "threshold": 0.545,
+      "sensitivity": 1.0,
+      "normal_referred": 0.21384615384615382,
+      "referral_rate": 0.6426573426573425
+    },
+    {
+      "threshold": 0.55,
+      "sensitivity": 1.0,
+      "normal_referred": 0.23606837606837605,
+      "referral_rate": 0.6527583527583527
+    },
+    {
+      "threshold": 0.555,
+      "sensitivity": 1.0,
+      "normal_referred": 0.26051282051282054,
+      "referral_rate": 0.6638694638694639
+    },
+    {
+      "threshold": 0.56,
+      "sensitivity": 1.0,
+      "normal_referred": 0.3271794871794872,
+      "referral_rate": 0.694172494172494
+    },
+    {
+      "threshold": 0.565,
+      "sensitivity": 1.0,
+      "normal_referred": 0.3271794871794872,
+      "referral_rate": 0.694172494172494
+    },
+    {
+      "threshold": 0.57,
+      "sensitivity": 1.0,
+      "normal_referred": 0.3271794871794872,
+      "referral_rate": 0.694172494172494
+    },
+    {
+      "threshold": 0.575,
+      "sensitivity": 1.0,
+      "normal_referred": 0.3271794871794872,
+      "referral_rate": 0.694172494172494
+    },
+    {
+      "threshold": 0.58,
+      "sensitivity": 1.0,
+      "normal_referred": 0.3271794871794872,
+      "referral_rate": 0.694172494172494
+    },
+    {
+      "threshold": 0.585,
+      "sensitivity": 1.0,
+      "normal_referred": 0.3716239316239316,
+      "referral_rate": 0.7143745143745143
+    },
+    {
+      "threshold": 0.59,
+      "sensitivity": 1.0,
+      "normal_referred": 0.37384615384615383,
+      "referral_rate": 0.7153846153846153
+    },
+    {
+      "threshold": 0.595,
+      "sensitivity": 1.0,
+      "normal_referred": 0.376068376068376,
+      "referral_rate": 0.7163947163947164
+    },
+    {
+      "threshold": 0.6,
+      "sensitivity": 1.0,
+      "normal_referred": 0.37829059829059825,
+      "referral_rate": 0.7174048174048174
+    },
+    {
+      "threshold": 0.605,
+      "sensitivity": 1.0,
+      "normal_referred": 0.37829059829059825,
+      "referral_rate": 0.7174048174048174
+    },
+    {
+      "threshold": 0.61,
+      "sensitivity": 1.0,
+      "normal_referred": 0.40051282051282044,
+      "referral_rate": 0.7275058275058274
+    },
+    {
+      "threshold": 0.615,
+      "sensitivity": 1.0,
+      "normal_referred": 0.4027350427350427,
+      "referral_rate": 0.7285159285159285
+    },
+    {
+      "threshold": 0.62,
+      "sensitivity": 1.0,
+      "normal_referred": 0.46940170940170933,
+      "referral_rate": 0.7588189588189588
+    },
+    {
+      "threshold": 0.625,
+      "sensitivity": 1.0,
+      "normal_referred": 0.47162393162393157,
+      "referral_rate": 0.7598290598290598
+    },
+    {
+      "threshold": 0.63,
+      "sensitivity": 1.0,
+      "normal_referred": 0.49384615384615377,
+      "referral_rate": 0.7699300699300698
+    },
+    {
+      "threshold": 0.635,
+      "sensitivity": 1.0,
+      "normal_referred": 0.49829059829059824,
+      "referral_rate": 0.771950271950272
+    },
+    {
+      "threshold": 0.64,
+      "sensitivity": 1.0,
+      "normal_referred": 0.49829059829059824,
+      "referral_rate": 0.771950271950272
+    },
+    {
+      "threshold": 0.645,
+      "sensitivity": 1.0,
+      "normal_referred": 0.49829059829059824,
+      "referral_rate": 0.771950271950272
+    },
+    {
+      "threshold": 0.65,
+      "sensitivity": 1.0,
+      "normal_referred": 0.5005128205128204,
+      "referral_rate": 0.7729603729603729
+    },
+    {
+      "threshold": 0.655,
+      "sensitivity": 1.0,
+      "normal_referred": 0.5278632478632478,
+      "referral_rate": 0.7853923853923854
+    },
+    {
+      "threshold": 0.66,
+      "sensitivity": 1.0,
+      "normal_referred": 0.53008547008547,
+      "referral_rate": 0.7864024864024863
+    },
+    {
+      "threshold": 0.665,
+      "sensitivity": 1.0,
+      "normal_referred": 0.5523076923076923,
+      "referral_rate": 0.7965034965034964
+    },
+    {
+      "threshold": 0.67,
+      "sensitivity": 1.0,
+      "normal_referred": 0.5523076923076923,
+      "referral_rate": 0.7965034965034964
+    },
+    {
+      "threshold": 0.675,
+      "sensitivity": 1.0,
+      "normal_referred": 0.5567521367521368,
+      "referral_rate": 0.7985236985236984
+    },
+    {
+      "threshold": 0.68,
+      "sensitivity": 1.0,
+      "normal_referred": 0.6256410256410256,
+      "referral_rate": 0.8298368298368298
+    },
+    {
+      "threshold": 0.685,
+      "sensitivity": 1.0,
+      "normal_referred": 0.6256410256410256,
+      "referral_rate": 0.8298368298368298
+    },
+    {
+      "threshold": 0.69,
+      "sensitivity": 1.0,
+      "normal_referred": 0.6256410256410256,
+      "referral_rate": 0.8298368298368298
+    },
+    {
+      "threshold": 0.695,
+      "sensitivity": 1.0,
+      "normal_referred": 0.6523076923076924,
+      "referral_rate": 0.8419580419580419
+    },
+    {
+      "threshold": 0.7,
+      "sensitivity": 1.0,
+      "normal_referred": 0.6745299145299146,
+      "referral_rate": 0.852059052059052
+    },
+    {
+      "threshold": 0.705,
+      "sensitivity": 1.0,
+      "normal_referred": 0.6967521367521369,
+      "referral_rate": 0.8621600621600621
+    },
+    {
+      "threshold": 0.71,
+      "sensitivity": 1.0,
+      "normal_referred": 0.7018803418803419,
+      "referral_rate": 0.8644910644910644
+    },
+    {
+      "threshold": 0.715,
+      "sensitivity": 1.0,
+      "normal_referred": 0.7018803418803419,
+      "referral_rate": 0.8644910644910644
+    },
+    {
+      "threshold": 0.72,
+      "sensitivity": 1.0,
+      "normal_referred": 0.7241025641025641,
+      "referral_rate": 0.8745920745920746
+    },
+    {
+      "threshold": 0.725,
+      "sensitivity": 1.0,
+      "normal_referred": 0.7241025641025641,
+      "referral_rate": 0.8745920745920746
+    },
+    {
+      "threshold": 0.73,
+      "sensitivity": 1.0,
+      "normal_referred": 0.7292307692307692,
+      "referral_rate": 0.8769230769230768
+    },
+    {
+      "threshold": 0.735,
+      "sensitivity": 1.0,
+      "normal_referred": 0.7336752136752137,
+      "referral_rate": 0.8789432789432788
+    },
+    {
+      "threshold": 0.74,
+      "sensitivity": 1.0,
+      "normal_referred": 0.7336752136752137,
+      "referral_rate": 0.8789432789432788
+    },
+    {
+      "threshold": 0.745,
+      "sensitivity": 1.0,
+      "normal_referred": 0.7336752136752137,
+      "referral_rate": 0.8789432789432788
+    },
+    {
+      "threshold": 0.75,
+      "sensitivity": 1.0,
+      "normal_referred": 0.7336752136752137,
+      "referral_rate": 0.8789432789432788
+    },
+    {
+      "threshold": 0.755,
+      "sensitivity": 1.0,
+      "normal_referred": 0.8003418803418805,
+      "referral_rate": 0.9092463092463091
+    },
+    {
+      "threshold": 0.76,
+      "sensitivity": 1.0,
+      "normal_referred": 0.8321367521367521,
+      "referral_rate": 0.9236985236985238
+    },
+    {
+      "threshold": 0.765,
+      "sensitivity": 1.0,
+      "normal_referred": 0.8321367521367521,
+      "referral_rate": 0.9236985236985238
+    },
+    {
+      "threshold": 0.77,
+      "sensitivity": 1.0,
+      "normal_referred": 0.8343589743589743,
+      "referral_rate": 0.9247086247086247
+    },
+    {
+      "threshold": 0.775,
+      "sensitivity": 1.0,
+      "normal_referred": 0.8394871794871795,
+      "referral_rate": 0.9270396270396271
+    },
+    {
+      "threshold": 0.78,
+      "sensitivity": 1.0,
+      "normal_referred": 0.889059829059829,
+      "referral_rate": 0.9495726495726495
+    },
+    {
+      "threshold": 0.785,
+      "sensitivity": 1.0,
+      "normal_referred": 0.889059829059829,
+      "referral_rate": 0.9495726495726495
+    },
+    {
+      "threshold": 0.79,
+      "sensitivity": 1.0,
+      "normal_referred": 0.889059829059829,
+      "referral_rate": 0.9495726495726495
+    },
+    {
+      "threshold": 0.795,
+      "sensitivity": 1.0,
+      "normal_referred": 0.8912820512820513,
+      "referral_rate": 0.9505827505827504
+    },
+    {
+      "threshold": 0.8,
+      "sensitivity": 1.0,
+      "normal_referred": 0.8912820512820513,
+      "referral_rate": 0.9505827505827504
+    },
+    {
+      "threshold": 0.805,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9135042735042734,
+      "referral_rate": 0.9606837606837606
+    },
+    {
+      "threshold": 0.81,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9135042735042734,
+      "referral_rate": 0.9606837606837606
+    },
+    {
+      "threshold": 0.815,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9186324786324785,
+      "referral_rate": 0.963014763014763
+    },
+    {
+      "threshold": 0.82,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9408547008547008,
+      "referral_rate": 0.9731157731157729
+    },
+    {
+      "threshold": 0.825,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9704273504273505,
+      "referral_rate": 0.9865578865578865
+    },
+    {
+      "threshold": 0.83,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9977777777777778,
+      "referral_rate": 0.9989898989898991
+    },
+    {
+      "threshold": 0.835,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9977777777777778,
+      "referral_rate": 0.9989898989898991
+    },
+    {
+      "threshold": 0.84,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9977777777777778,
+      "referral_rate": 0.9989898989898991
+    },
+    {
+      "threshold": 0.845,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9977777777777778,
+      "referral_rate": 0.9989898989898991
+    },
+    {
+      "threshold": 0.85,
+      "sensitivity": 1.0,
+      "normal_referred": 0.9977777777777778,
+      "referral_rate": 0.9989898989898991
+    },
+    {
+      "threshold": 0.855,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.86,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.865,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.87,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.875,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.88,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.885,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.89,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.895,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.9,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.905,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.91,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.915,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.92,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.925,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.93,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.935,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.94,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.945,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.95,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.955,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.96,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.965,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.97,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.975,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.98,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.985,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.99,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 0.995,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    },
+    {
+      "threshold": 1.0,
+      "sensitivity": 1.0,
+      "normal_referred": 1.0,
+      "referral_rate": 1.0
+    }
+  ],
+  "abnormal_val_pictures": 17.999999999999996,
+  "normal_val_pictures": 15.0
+}

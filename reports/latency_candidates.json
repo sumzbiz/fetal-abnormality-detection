@@ -1,0 +1,80 @@
+{
+  "produced_by": "scripts/benchmark_latency.py",
+  "what": "classifier forward pass only, one 224x224 image, ONNX Runtime CPU",
+  "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+  "affinity_cpus": 4,
+  "architectures": {
+    "baseline_cnn": {
+      "parameters_millions": 1.88,
+      "onnx_mb": 7.2,
+      "threads_2": {
+        "median_ms": 66.23760000002221,
+        "p95_ms": 92.70436499998596
+      },
+      "threads_4": {
+        "median_ms": 23.49570000001222,
+        "p95_ms": 42.02625499997338
+      }
+    },
+    "resnet50": {
+      "parameters_millions": 23.54,
+      "onnx_mb": 89.7,
+      "threads_2": {
+        "median_ms": 104.04915000003712,
+        "p95_ms": 127.56490999991
+      },
+      "threads_4": {
+        "median_ms": 40.13879999979508,
+        "p95_ms": 91.49299499999867
+      }
+    },
+    "efficientnet_b0": {
+      "parameters_millions": 4.03,
+      "onnx_mb": 15.3,
+      "threads_2": {
+        "median_ms": 14.59965000003649,
+        "p95_ms": 31.993294999938364
+      },
+      "threads_4": {
+        "median_ms": 7.44259999987662,
+        "p95_ms": 26.073685000028487
+      }
+    },
+    "densenet121": {
+      "parameters_millions": 6.97,
+      "onnx_mb": 27.0,
+      "threads_2": {
+        "median_ms": 84.37294999998812,
+        "p95_ms": 121.36692499996114
+      },
+      "threads_4": {
+        "median_ms": 30.629999999973734,
+        "p95_ms": 34.2670549999184
+      }
+    },
+    "mobilenetv3_large": {
+      "parameters_millions": 4.22,
+      "onnx_mb": 11.4,
+      "threads_2": {
+        "median_ms": 6.185899999991307,
+        "p95_ms": 21.53131499985647
+      },
+      "threads_4": {
+        "median_ms": 3.938899999639034,
+        "p95_ms": 33.129204999863724
+      }
+    },
+    "convnext_tiny": {
+      "parameters_millions": 27.83,
+      "onnx_mb": 106.2,
+      "threads_2": {
+        "median_ms": 171.84095000015986,
+        "p95_ms": 220.83203000001956
+      },
+      "threads_4": {
+        "median_ms": 56.446199999754754,
+        "p95_ms": 160.1629499999035
+      }
+    }
+  }
+}

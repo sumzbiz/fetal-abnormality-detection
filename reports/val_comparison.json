@@ -1,0 +1,200 @@
+{
+  "produced_by": "scripts/compare_runs.py",
+  "note": "Validation split only (33 pictures; macro-F1 over the 10 classes with validation pictures; picture-weighted). Mean and sample SD over seeds.",
+  "order": [
+    "convnext_tiny",
+    "densenet121",
+    "efficientnet_b0",
+    "mobilenetv3_large",
+    "baseline_cnn",
+    "resnet50"
+  ],
+  "architectures": {
+    "baseline_cnn": {
+      "display_name": "Baseline CNN (from scratch)",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "val_macro_f1": [
+        0.2088705878050957,
+        0.23394493654556023,
+        0.2469358095484561
+      ],
+      "val_macro_f1_mean": 0.22991711129970402,
+      "val_macro_f1_sd": 0.019349620377443238,
+      "val_accuracy_mean": 0.5218163921119169,
+      "val_accuracy_sd": 0.0335523737979415,
+      "best_epoch_mean": 15.333333333333334,
+      "train_minutes_mean": 3.453286106111111,
+      "peak_gpu_memory_gb_max": 2.2043471336364746,
+      "val_recall_mean": {
+        "normal": 0.8785185185185188,
+        "anold-chiari-malformation": 0.1818181818181818,
+        "arachnoid-cyst": 0.09803921568627451,
+        "cerebellah-hypoplasia": 0.0,
+        "encephalocele": 0.43333333333333296,
+        "mild-ventriculomegaly": 0.5945502645502646,
+        "moderate-ventriculomegaly": 0.0,
+        "polencephaly": 0.22037037037037024,
+        "severe-ventriculomegaly": 0.005847953216374264
+      }
+    },
+    "convnext_tiny": {
+      "display_name": "ConvNeXt-Tiny",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "val_macro_f1": [
+        0.3102799991809846,
+        0.23080670149981616,
+        0.29275783097761043
+      ],
+      "val_macro_f1_mean": 0.2779481772194704,
+      "val_macro_f1_sd": 0.04175518703594676,
+      "val_accuracy_mean": 0.5669075814262979,
+      "val_accuracy_sd": 0.036568009305389296,
+      "best_epoch_mean": 12.333333333333334,
+      "train_minutes_mean": 3.122725682222222,
+      "peak_gpu_memory_gb_max": 2.368659019470215,
+      "val_recall_mean": {
+        "normal": 0.9913960113960115,
+        "anold-chiari-malformation": 0.0,
+        "arachnoid-cyst": 0.411764705882353,
+        "cerebellah-hypoplasia": 0.0,
+        "encephalocele": 0.3740740740740738,
+        "mild-ventriculomegaly": 0.394021164021164,
+        "moderate-ventriculomegaly": 0.3218013468013472,
+        "polencephaly": 0.051851851851851816,
+        "severe-ventriculomegaly": 0.0
+      }
+    },
+    "densenet121": {
+      "display_name": "DenseNet-121",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "val_macro_f1": [
+        0.2502819374442559,
+        0.3259384495290589,
+        0.24341138780126903
+      ],
+      "val_macro_f1_mean": 0.273210591591528,
+      "val_macro_f1_sd": 0.04579269991067924,
+      "val_accuracy_mean": 0.5705792969161952,
+      "val_accuracy_sd": 0.03190781301486435,
+      "best_epoch_mean": 15.0,
+      "train_minutes_mean": 3.843188061111111,
+      "peak_gpu_memory_gb_max": 2.140550136566162,
+      "val_recall_mean": {
+        "normal": 0.9955555555555554,
+        "anold-chiari-malformation": 0.0,
+        "arachnoid-cyst": 0.0784313725490196,
+        "cerebellah-hypoplasia": 0.3333333333333333,
+        "encephalocele": 0.22222222222222207,
+        "mild-ventriculomegaly": 0.37724867724867733,
+        "moderate-ventriculomegaly": 0.5433501683501688,
+        "polencephaly": 0.018518518518518507,
+        "severe-ventriculomegaly": 0.0
+      }
+    },
+    "efficientnet_b0": {
+      "display_name": "EfficientNet-B0",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "val_macro_f1": [
+        0.25306277973190094,
+        0.25721307109382013,
+        0.25495322222540295
+      ],
+      "val_macro_f1_mean": 0.255076357683708,
+      "val_macro_f1_sd": 0.0020778838641811186,
+      "val_accuracy_mean": 0.568746512944374,
+      "val_accuracy_sd": 0.0028740571834309898,
+      "best_epoch_mean": 15.333333333333334,
+      "train_minutes_mean": 2.9017594511111118,
+      "peak_gpu_memory_gb_max": 1.4404997825622559,
+      "val_recall_mean": {
+        "normal": 0.9975498575498576,
+        "anold-chiari-malformation": 0.0,
+        "arachnoid-cyst": 0.0196078431372549,
+        "cerebellah-hypoplasia": 0.022222222222222227,
+        "encephalocele": 0.46666666666666634,
+        "mild-ventriculomegaly": 0.5620105820105821,
+        "moderate-ventriculomegaly": 0.14065656565656584,
+        "polencephaly": 0.08518518518518513,
+        "severe-ventriculomegaly": 0.0
+      }
+    },
+    "mobilenetv3_large": {
+      "display_name": "MobileNetV3-Large",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "val_macro_f1": [
+        0.2386321955691917,
+        0.24758683649319632,
+        0.2626066541882332
+      ],
+      "val_macro_f1_mean": 0.24960856208354043,
+      "val_macro_f1_sd": 0.012114421046464511,
+      "val_accuracy_mean": 0.5698562365540975,
+      "val_accuracy_sd": 0.014451731169709168,
+      "best_epoch_mean": 5.0,
+      "train_minutes_mean": 2.040312431111109,
+      "peak_gpu_memory_gb_max": 0.7602982521057129,
+      "val_recall_mean": {
+        "normal": 0.9921367521367522,
+        "anold-chiari-malformation": 0.0,
+        "arachnoid-cyst": 0.0196078431372549,
+        "cerebellah-hypoplasia": 0.11111111111111112,
+        "encephalocele": 0.5740740740740736,
+        "mild-ventriculomegaly": 0.5202645502645503,
+        "moderate-ventriculomegaly": 0.1105639730639732,
+        "polencephaly": 0.05925925925925923,
+        "severe-ventriculomegaly": 0.0
+      }
+    },
+    "resnet50": {
+      "display_name": "ResNet-50",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "val_macro_f1": [
+        0.1963366283743702,
+        0.21559570520843105,
+        0.19076862898835176
+      ],
+      "val_macro_f1_mean": 0.200900320857051,
+      "val_macro_f1_sd": 0.013027524523744512,
+      "val_accuracy_mean": 0.5028698054767574,
+      "val_accuracy_sd": 0.0016909981796699271,
+      "best_epoch_mean": 18.333333333333332,
+      "train_minutes_mean": 3.458471634444445,
+      "peak_gpu_memory_gb_max": 1.7650527954101562,
+      "val_recall_mean": {
+        "normal": 0.9833048433048436,
+        "anold-chiari-malformation": 0.0,
+        "arachnoid-cyst": 0.0196078431372549,
+        "cerebellah-hypoplasia": 0.22222222222222224,
+        "encephalocele": 0.25555555555555537,
+        "mild-ventriculomegaly": 0.12328042328042325,
+        "moderate-ventriculomegaly": 0.12411616161616175,
+        "polencephaly": 0.031481481481481464,
+        "severe-ventriculomegaly": 0.0
+      }
+    }
+  }
+}
