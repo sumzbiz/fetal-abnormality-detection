@@ -256,6 +256,56 @@ with a VOI window); errors; no torch import at runtime.
   that have validation pictures.
 - Augmentation: horizontal flip, rotation +-15 deg, scale 0.87-1.13 independently in x and y
   (aspect jitter), shift +-6 %, brightness/contrast +-0.2, multiplicative noise 0.85-1.15.
-- Sweep: 6 architectures x seeds 0, 1, 2 (`scripts/sweep.py`), started 05:08. Warm epochs take
+- Sweep: 6 architectures x seeds 0, 1, 2 (`scripts/sweep.py`). First started at 05:08 as a
+  detached process; it was killed when the previous Claude Code session ended (at 07:44 only an
+  unfinished `baseline_cnn_s0.pt` existed, no run had finished and the GPU was idle). The sweep
+  was made resumable (a run counts as done only when its summary JSON exists) and restarted at
+  07:44:56 as a tracked background job; it re-trained every run from scratch. Warm epochs take
   2-4 s; the first epoch about 80 s (Windows worker start-up). Peak GPU memory 1.4 GB for
-  EfficientNet-B0.
+  EfficientNet-B0; the whole sweep stayed under 2.7 GB of the 6 GB.
+
+## 2026-12-20: Plane check (M4, part)
+
+- MobileNetV3-Large, brain plane (trans-thalamic, trans-ventricular, trans-cerebellar) vs every
+  other FETAL_PLANES_DB view, with the Roboflow training pictures as extra brain examples;
+  split by patient (`scripts/build_plane_check_split.py`), trained by `scripts/train_plane_check.py`
+  (7 epochs, 4.3 min, restarted at 07:45 with the sweep for the same reason).
+- Acceptance threshold set on validation as the highest threshold that still accepts at least
+  99 % of brain planes in both validation sources (FETAL_PLANES_DB patients and Roboflow
+  pictures), so wrong views are rejected as often as possible without turning away real brain
+  scans: 0.969 (`reports/plane_check_val.json`). Test numbers come from
+  `scripts/evaluate.py`.
+- A simple colour test also rejects ordinary colour photos before the model runs.
+
+## 2026-12-20: Backend, interface, tests and package (M7-M9, built while training ran)
+
+- Backend (FastAPI, ONNX Runtime, no PyTorch): health, predict (20 MB limit, file type read
+  from the bytes, 413/415/422/503 errors), PDF report (ReportLab), clinician decision, history,
+  model information, demo samples. SQLite audit log keeps the SHA-256 and the result, never the
+  image; uploads are kept in memory for the report only (`FSC_STORE_UPLOADS=true` to keep them).
+  Binds to 127.0.0.1; `/docs` off unless `FSC_ENABLE_DOCS=true` (its assets come from a CDN).
+- Heatmap: exact CAM from the ONNX feature map and head weights, scaled exactly as
+  pytorch-grad-cam does (ReLU, min-max, resize, min-max; a test compares the two to 1e-3). For
+  display only, the map is smoothed (Gaussian, sigma = size/64), faded at the scan edge and given
+  a soft opacity ramp, so it no longer shows hard 7 x 7 blocks. The "energy inside the scan"
+  check uses the unsmoothed map.
+- Interface (React 19, Vite, TypeScript; Instrument Sans bundled locally, no CDN): Analyse
+  (upload or sample, ultrasound-monitor viewer with Scan / Heatmap / Compare and an opacity
+  slider, result with confidence ring, top three, referral banner, PDF and the clinician's
+  assessment), History (audit log), Model performance (every number read from reports/*.json,
+  each block naming its script), About. Checked by screenshot at 1366 x 657 (a maximised
+  window on 1366 x 768), 1024 and 390 px wide; no console errors. The Chrome extension was not
+  connected, so screenshots came from headless Chrome (puppeteer-core) on the same machine.
+- Tests: 84 pass (referral rule, metrics, CAM vs pytorch-grad-cam, ONNX export parity, pipeline
+  and API with tiny hand-built ONNX models, PDF text, audit log, runtime imports without
+  PyTorch).
+- Windows package (`scripts/make_release.py`): start.bat installs Python 3.12.16 and the hashed
+  runtime requirements into the app folder with a bundled uv.exe (nothing system-wide, no admin
+  rights), waits for /api/health and opens the browser; stop.bat; benchmark.bat. Tested with
+  development models from fresh folders with spaces in the path and PATH cut to the Windows
+  folders: first start 24 s on this connection (downloads about 100 MB), later starts about
+  7 s, a moved folder repairs itself, and the offline zip starts with the internet blocked.
+  Found and fixed: the launcher's local health check went through HTTP_PROXY, so start.bat would
+  have timed out on a network with a proxy.
+- CI (GitHub Actions) and Docker were written but cannot run on this laptop (no WSL2 or Docker
+  engine); they will run on GitHub after the first push.

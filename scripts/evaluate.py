@@ -26,13 +26,19 @@ Measured:
    the same test files (PyTorch, uncalibrated).
 
 Writes reports/test_metrics.json, reports/test_run.json and figures in reports/figures/.
+
+``--rehearse`` runs exactly the same code on the validation split instead, writing to
+.cache/rehearsal/ only: it checks that the script runs to the end before the one real run. It
+never reads the test split and neither checks nor writes reports/test_run.json.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import psutil
@@ -54,7 +60,14 @@ from fetalscan.metrics import (
     weighted_auc,
 )
 from fetalscan.onnx_eval import run_batches, session
-from fetalscan.paths import FIGURES_DIR, MODELS_DIR, REPO_ROOT, REPORTS_DIR, SCAN_FIGURES_DIR
+from fetalscan.paths import (
+    CACHE_DIR,
+    FIGURES_DIR,
+    MODELS_DIR,
+    REPO_ROOT,
+    REPORTS_DIR,
+    SCAN_FIGURES_DIR,
+)
 from fetalscan.train import git_state
 
 RELEASE_DIR = MODELS_DIR / "release"
@@ -256,8 +269,9 @@ def gradcam_grid(test, res, names, probs, path) -> None:
     sheet.save(path)
 
 
-def figures(summary, names, y, probs, w, boot) -> None:
+def figures(summary, names, y, probs, w, boot, fig_dir: Path, split: str = "test") -> None:
     plots.setup()
+    fig_dir.mkdir(parents=True, exist_ok=True)
     k = len(names)
     cm = np.array(summary["classification"]["confusion"])
     support = cm.sum(axis=1)
@@ -270,7 +284,7 @@ def figures(summary, names, y, probs, w, boot) -> None:
             ax.text(
                 k / 2,
                 i,
-                "no test pictures: not measurable",
+                f"no {split} pictures: not measurable",
                 ha="center",
                 va="center",
                 fontsize=8,
@@ -293,9 +307,9 @@ def figures(summary, names, y, probs, w, boot) -> None:
     ax.set_yticks(range(k), [f"{n} ({support[i]:.0f})" for i, n in enumerate(names)], fontsize=8)
     ax.grid(False)
     ax.set_xlabel("Model suggestion")
-    ax.set_ylabel("True class (test pictures)")
-    ax.set_title("Test confusion matrix: share of each true class's pictures")
-    fig.savefig(FIGURES_DIR / "confusion_matrix_test.png")
+    ax.set_ylabel(f"True class ({split} pictures)")
+    ax.set_title(f"Confusion matrix ({split}): share of each true class's pictures")
+    fig.savefig(fig_dir / f"confusion_matrix_{split}.png")
     plots.plt.close(fig)
 
     from sklearn.metrics import roc_curve
@@ -312,9 +326,9 @@ def figures(summary, names, y, probs, w, boot) -> None:
     ax.set_xlabel("1 - specificity")
     ax.set_ylabel("Sensitivity")
     ax.set_title(
-        f"Normal vs abnormal on test: AUC {auc:.2f} ({ci[0]:.2f}-{ci[1]:.2f})", fontsize=10
+        f"Normal vs abnormal on {split}: AUC {auc:.2f} ({ci[0]:.2f}-{ci[1]:.2f})", fontsize=10
     )
-    fig.savefig(FIGURES_DIR / "roc_test.png")
+    fig.savefig(fig_dir / f"roc_{split}.png")
     plots.plt.close(fig)
 
     recall = summary["classification"]["per_class"]["recall"]
@@ -329,7 +343,7 @@ def figures(summary, names, y, probs, w, boot) -> None:
             ax.text(
                 0.01,
                 yy,
-                "not measurable (no test pictures)",
+                f"not measurable (no {split} pictures)",
                 va="center",
                 fontsize=8,
                 color=plots.INK_2,
@@ -337,15 +351,26 @@ def figures(summary, names, y, probs, w, boot) -> None:
     ax.set_yticks(range(k), [f"{names[i]} ({sup[i]:.0f})" for i in reversed(range(k))], fontsize=8)
     ax.set_xlim(0, 1.1)
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel("Recall (share of the class's test pictures suggested correctly)")
-    ax.set_title("Per-class recall on test (number of test pictures in brackets)")
-    fig.savefig(FIGURES_DIR / "per_class_recall_test.png")
+    ax.set_xlabel(f"Recall (share of the class's {split} pictures suggested correctly)")
+    ax.set_title(f"Per-class recall on {split} (number of {split} pictures in brackets)")
+    fig.savefig(fig_dir / f"per_class_recall_{split}.png")
     plots.plt.close(fig)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument(
+        "--rehearse",
+        action="store_true",
+        help="run the same code on the validation split into .cache/rehearsal/ (no test data)",
+    )
+    args = parser.parse_args()
+    split = "val" if args.rehearse else "test"
+    out_dir = CACHE_DIR / "rehearsal" if args.rehearse else REPORTS_DIR
+    fig_dir = out_dir / "figures" if args.rehearse else FIGURES_DIR
+    scan_fig_dir = out_dir / "figures" if args.rehearse else SCAN_FIGURES_DIR
     marker = REPORTS_DIR / "test_run.json"
-    if marker.exists():
+    if not args.rehearse and marker.exists():
         raise SystemExit(f"The test split was already evaluated ({marker}). It is evaluated once.")
     meta = read_json(RELEASE_DIR / "classifier.json")
     plane_meta = read_json(RELEASE_DIR / "plane_check.json")
@@ -355,12 +380,14 @@ def main() -> None:
     names = [c["display_name"] for c in meta["classes"]]
     threshold = float(meta["referral_threshold"])
     started = datetime.now().isoformat(timespec="seconds")
-    write_json(
-        marker, {"status": "started", "started": started, "model_version": meta["model_version"]}
-    )
+    if not args.rehearse:
+        write_json(
+            marker,
+            {"status": "started", "started": started, "model_version": meta["model_version"]},
+        )
 
     images, index = open_cache("roboflow")
-    test = index[index["split"] == "test"]
+    test = index[index["split"] == split]
     pipe = Pipeline(RELEASE_DIR, threads=8)
     res = run_pipeline_on_files(pipe, test, images)
     y = test["label"].to_numpy()
@@ -381,7 +408,7 @@ def main() -> None:
     accepted = res["p_brain"] >= pipe.plane_threshold
 
     images_fp, fp = open_cache("plane_check")
-    fp_test = fp[fp["split"] == "test"]
+    fp_test = fp[fp["split"] == split]
     external = plane_check_external(
         images_fp,
         fp_test,
@@ -396,11 +423,13 @@ def main() -> None:
     psutil.Process().cpu_affinity(list(range(psutil.cpu_count())))
 
     compare = torch_compare(images, test, folders)
-    gradcam_grid(test, res, names, probs, SCAN_FIGURES_DIR / "gradcam_test_grid.png")
+    gradcam_grid(test, res, names, probs, scan_fig_dir / f"gradcam_{split}_grid.png")
 
     per_class = summary["classification"]["per_class"]
     metrics = {
-        "produced_by": "scripts/evaluate.py",
+        "produced_by": "scripts/evaluate.py"
+        + (" --rehearse (validation split)" if args.rehearse else ""),
+        "split": split,
         "evaluated": started,
         "model_version": meta["model_version"],
         "arch": meta["arch"],
@@ -455,8 +484,12 @@ def main() -> None:
         "latency_full_pipeline": lat,
         "comparison_models": compare,
     }
-    write_json(REPORTS_DIR / "test_metrics.json", metrics)
-    figures(summary, names, y, probs, w, boot)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_json(out_dir / f"{split}_metrics.json", metrics)
+    figures(summary, names, y, probs, w, boot, fig_dir, split)
+    if args.rehearse:
+        print(f"Rehearsal on the validation split finished; outputs in {out_dir}")
+        return
     write_json(
         marker,
         {
