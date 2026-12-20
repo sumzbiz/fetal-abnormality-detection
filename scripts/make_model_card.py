@@ -210,7 +210,7 @@ def deck_updates(meta, selection, test, data) -> str:
             "and compared with the same rule; see results.md section 2."
         )
     if selection:
-        lines.append(f"- Selection rule to state on the slide: {selection['rule']}")
+        lines.append(f"- Selection rule to state on the slide: {selection['rule'].rstrip('.')}.")
     thr = load(REPORTS_DIR / "referral_threshold.json")
     if thr and thr.get("floor_applied"):
         lines.append(

@@ -1,9 +1,9 @@
 {
   "produced_by": "scripts/test_release.py --offline",
-  "date": "2026-12-20T09:59:09",
+  "date": "2026-12-20T10:08:07",
   "zip": "FetalScanCheck_offline.zip",
   "zip_mb": 143.3,
-  "folder": "E:\\preethi\\fetal-abnormality-detection\\.cache\\release test\\offline run 095907\\FetalScanCheck",
+  "folder": "E:\\preethi\\fetal-abnormality-detection\\.cache\\release test\\offline run 100804\\FetalScanCheck",
   "path_has_spaces": true,
   "path_env": "C:\\Windows\\System32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
   "internet_blocked": true,
@@ -13,7 +13,7 @@
   "mb_unit": "1 MB = 1,048,576 bytes",
   "first_start": {
     "exit_code": 0,
-    "seconds": 18.2,
+    "seconds": 18.4,
     "downloads_listed_by_uv": {
       "files": {},
       "total_mb": 0
@@ -28,7 +28,7 @@
     "file": "test-scan-01.jpg",
     "accepted": true,
     "suggestion": "Normal",
-    "seconds": 0.38
+    "seconds": 0.39
   },
   "report_pdf_bytes": 406499,
   "uv_present_after_start": true,
@@ -38,11 +38,11 @@
   },
   "second_start": {
     "exit_code": 0,
-    "seconds": 7.8
+    "seconds": 8.2
   },
   "benchmark": {
     "exit_code": 0,
-    "text": "FetalScan Check speed test, 20 Dec 2026 09:59\nComputer: Windows-11-10.0.26300-SP0, AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD, 16 logical CPUs\nImages: 7 (each analysed 5 times after one warm-up)\n2 threads: median 0.14 s, 95th percentile 0.16 s per scan\n4 threads: median 0.14 s, 95th percentile 0.15 s per scan\nTarget: under 2 seconds per scan.\n"
+    "text": "FetalScan Check speed test, 20 Dec 2026 10:08\nComputer: Windows-11-10.0.26300-SP0, AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD, 16 logical CPUs\nImages: 7 (each analysed 5 times after one warm-up)\n2 threads: median 0.22 s, 95th percentile 0.26 s per scan\n4 threads: median 0.25 s, 95th percentile 0.28 s per scan\nTarget: under 2 seconds per scan.\n"
   },
   "installed_mb": {
     "note": "hard-linked files counted once; each part counted on its own",
