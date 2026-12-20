@@ -477,3 +477,14 @@ and preprocess.py is not edited (its hash is the cache fingerprint stored with t
   assessment form's React key, which made the report block render twice after the next
   re-render; the screenshot run caught it in Chrome and Edge, and the forms now have distinct
   keys. A browser check confirms the form is empty after a new analysis.
+- Release 0.2.0, built from 02896c4 and tested three ways by scripts/test_release.py
+  (reports/release_test_*.json, README table): zips 46.9 / 153.9 MB (the plane-type model adds
+  about 10.5 MB); first start 21.4 s online, 18.7 s offline with the internet blocked, 24.7 s with
+  the uv installer fallback; later starts 7.4-7.9 s; benchmark.bat median 0.18-0.19 s per scan,
+  now including the plane-type model. These runs had no other server running; the 0.1.0 runs
+  (0.22 s) had the demo server running.
+- Demo copy (E:\preethi\FetalScanCheck) refreshed to 0.2.0 from the offline zip and started with
+  start.bat; its 0.1.0 audit log gained the plane-type columns and History is still empty.
+  Screenshots for slide 14: reports/figures/scans/ui/v0.2/ (not committed: they show scans).
+- Left for the user to delete: ".cache/release test" (release-test folders, including a partial
+  one, "online run 114013", from a run stopped to fix the patient-details bug).
