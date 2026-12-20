@@ -101,6 +101,24 @@ def read_shortcut(lnk: Path, app: Path) -> dict:
     }
 
 
+def power_source() -> str:
+    """Mains or battery: on battery a laptop runs slower, so the timings depend on it."""
+    done = subprocess.run(
+        ["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Battery).BatteryStatus"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    codes = {int(x) for x in done.stdout.split() if x.strip().isdigit()}
+    if not codes:
+        return "mains (no battery)"
+    if codes & {1, 4, 5}:  # discharging, low, critical
+        return "battery"
+    if codes <= {2, 3, 6, 7, 8, 9}:  # on AC, fully charged or charging
+        return "mains"
+    return "unknown"
+
+
 def get(url: str, timeout: float = 10) -> bytes:
     with DIRECT.open(url, timeout=timeout) as r:
         return r.read()
@@ -193,6 +211,7 @@ def main() -> None:
         "computer": f"{platform.platform()}, {platform.processor()}, {os.cpu_count()} logical CPUs",
         "extracted_mb": extracted_mb,
         "mb_unit": "1 MB = 1,048,576 bytes",
+        "power": power_source(),
     }
     base_url = f"http://127.0.0.1:{port}"
     try:
@@ -252,6 +271,7 @@ def main() -> None:
             "venv": folder_mb(app / ".venv"),
             "uv_cache": folder_mb(app / ".uv-cache"),
         }
+        out["power_at_end"] = power_source()
     finally:
         run_bat(app / "stop.bat", env, base / "stop-final.log", timeout=60)
     path = REPORTS_DIR / f"release_test_{kind}{'_uv_fallback' if args.remove_uv else ''}.json"

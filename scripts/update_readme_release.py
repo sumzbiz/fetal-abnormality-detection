@@ -31,12 +31,22 @@ for d in (on, off, fb):
     assert d["path_has_spaces"] is True
 assert off["internet_blocked"] is True and fb["uv_removed_before_start"] is True
 
+powers = {d.get(k) for d in (on, off, fb) for k in ("power", "power_at_end")} - {None}
+if not powers:
+    power_text = ""
+elif powers <= {"mains", "mains (no battery)"}:
+    power_text = ", on mains power,"
+elif powers == {"battery"}:
+    power_text = ", on battery power (slower than on mains power),"
+else:
+    power_text = ", partly on battery power (slower than on mains power),"
+
 START = "<!-- release-measurements: generated from reports/release_test_*.json -->"
 END = "<!-- /release-measurements -->"
 section = f"""{START}
 ### Measured package size and first start
 
-Measured on the development laptop (Ryzen 7 7840HS, Windows 11) by `scripts/test_release.py`;
+Measured on the development laptop (Ryzen 7 7840HS, Windows 11){power_text} by `scripts/test_release.py`;
 the results are in `reports/release_test_online.json`, `reports/release_test_offline.json` and
 `reports/release_test_online_uv_fallback.json`. Each zip was extracted into a new folder whose
 path contains spaces and started with PATH cut down to the Windows system folders; the offline
