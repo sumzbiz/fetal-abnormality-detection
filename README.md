@@ -102,7 +102,7 @@ for the report only and are not written to disk unless `FSC_STORE_UPLOADS=true` 
 <!-- release-measurements: generated from reports/release_test_*.json -->
 ### Measured package size and first start
 
-Measured on the development laptop (Ryzen 7 7840HS, Windows 11) by `scripts/test_release.py`;
+Measured on the development laptop (Ryzen 7 7840HS, Windows 11), on battery power (slower than on mains power), by `scripts/test_release.py`;
 the results are in `reports/release_test_online.json`, `reports/release_test_offline.json` and
 `reports/release_test_online_uv_fallback.json`. Each zip was extracted into a new folder whose
 path contains spaces and started with PATH cut down to the Windows system folders; the offline
@@ -113,14 +113,14 @@ zip ran with the internet blocked. MB as Windows shows them (1 MB = 1,048,576 by
 | Zip size | 46.9 MB | 153.9 MB |
 | Extracted | 66.8 MB | 208.1 MB |
 | Disk space after the first start | 404.8 MB | 477.5 MB |
-| First start (sets up Python and the packages) | 21.4 s, with internet | 18.7 s, no internet |
-| Later starts | 7.9 s | 7.9 s |
-| One scan, whole pipeline (`benchmark.bat`, median, 2 threads) | 0.19 s | 0.18 s |
+| First start (sets up Python and the packages) | 33.6 s, with internet | 21.3 s, no internet |
+| Later starts | 9.0 s | 9.2 s |
+| One scan, whole pipeline (`benchmark.bat`, median, 2 threads) | 0.25 s | 0.25 s |
 
 The online first start downloaded 108.2 MB that uv lists in `logs\setup.log` (the Python 3.12
 archive and the larger packages; uv does not list the small ones), so on a slower connection it
 takes longer than here. If `tools\uv.exe` is missing, `start.bat` first installs uv with its
-official installer; that first start took 24.7 s. This laptop is faster than a typical low-spec
+official installer; that first start took 34.4 s. This laptop is faster than a typical low-spec
 one, so run `benchmark.bat` on the target machine.
 <!-- /release-measurements -->
 

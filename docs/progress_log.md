@@ -523,3 +523,9 @@ and preprocess.py is not edited (its hash is the cache fingerprint stored with t
   Every number is read from reports/*.json; the PDF is byte-for-byte reproducible.
 - docs/laptop_checklist.md rewritten for her laptop. It recommends the offline zip, because
   college networks often block the downloads the normal zip makes on its first start.
+- Release 0.2.1 built from ba6d2f1 and tested three ways by scripts/test_release.py, now also
+  running make_desktop_icon.bat into a test folder: the shortcut points at start.bat, starts in
+  the app folder and uses fetalscan.ico, in all three runs. Zips 46.9 / 153.9 MB, source zip
+  1.2 MB. The timings (first start 21-34 s, later starts about 9 s, 0.25-0.26 s per scan) are
+  slower than 0.2.0's because this laptop was on battery power: the release tests now record
+  mains or battery, and the README table says which. The analysis code is the same as 0.2.0.

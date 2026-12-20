@@ -1,9 +1,9 @@
 {
   "produced_by": "scripts/test_release.py",
-  "date": "2026-12-20T11:53:56",
+  "date": "2026-12-20T13:33:56",
   "zip": "FetalScanCheck.zip",
   "zip_mb": 46.9,
-  "folder": "E:\\preethi\\fetal-abnormality-detection\\.cache\\release test\\online run 115356\\FetalScanCheck",
+  "folder": "E:\\preethi\\fetal-abnormality-detection\\.cache\\release test\\online run 133355\\FetalScanCheck",
   "path_has_spaces": true,
   "path_env": "C:\\Windows\\System32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
   "internet_blocked": false,
@@ -11,19 +11,20 @@
   "computer": "Windows-11-10.0.26300-SP0, AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD, 16 logical CPUs",
   "extracted_mb": 66.8,
   "mb_unit": "1 MB = 1,048,576 bytes",
+  "power": "battery",
   "first_start": {
     "exit_code": 0,
-    "seconds": 24.7,
+    "seconds": 34.4,
     "downloads_listed_by_uv": {
       "files": {
         "cpython-3.12.16-windows-x86_64-none (download)": 21.4,
-        "reportlab": 1.9,
         "pydicom": 2.3,
-        "pillow": 6.9,
-        "onnxruntime": 15.9,
         "opencv-python-headless": 45.6,
+        "numpy": 12.0,
+        "reportlab": 1.9,
+        "onnxruntime": 15.9,
         "pydantic-core": 2.2,
-        "numpy": 12.0
+        "pillow": 6.9
       },
       "total_mb": 108.2
     }
@@ -37,9 +38,9 @@
     "file": "test-scan-01.jpg",
     "accepted": true,
     "suggestion": "Normal",
-    "seconds": 0.45
+    "seconds": 0.51
   },
-  "report_pdf_bytes": 406741,
+  "report_pdf_bytes": 406740,
   "uv_present_after_start": true,
   "stop": {
     "exit_code": 0,
@@ -47,17 +48,25 @@
   },
   "second_start": {
     "exit_code": 0,
-    "seconds": 7.4
+    "seconds": 9.2
   },
   "benchmark": {
     "exit_code": 0,
-    "text": "FetalScan Check speed test, 20 Dec 2026 11:54\nComputer: Windows-11-10.0.26300-SP0, AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD, 16 logical CPUs\nImages: 7 (each analysed 5 times after one warm-up)\n2 threads: median 0.18 s, 95th percentile 0.20 s per scan\n4 threads: median 0.19 s, 95th percentile 0.23 s per scan\nTarget: under 2 seconds per scan.\n"
+    "text": "FetalScan Check speed test, 20 Dec 2026 13:34\nComputer: Windows-11-10.0.26300-SP0, AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD, 16 logical CPUs\nImages: 7 (each analysed 5 times after one warm-up)\n2 threads: median 0.26 s, 95th percentile 0.29 s per scan\n4 threads: median 0.25 s, 95th percentile 0.28 s per scan\nTarget: under 2 seconds per scan.\n"
+  },
+  "desktop_icon": {
+    "exit_code": 0,
+    "created": true,
+    "target_is_start_bat": true,
+    "starts_in_app_folder": true,
+    "icon_is_app_icon": true
   },
   "installed_mb": {
     "note": "hard-linked files counted once; each part counted on its own",
-    "total": 405.4,
+    "total": 405.5,
     "python": 62.4,
     "venv": 264.7,
     "uv_cache": 265.6
-  }
+  },
+  "power_at_end": "battery"
 }
