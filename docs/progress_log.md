@@ -363,8 +363,9 @@ with a VOI window); errors; no torch import at runtime.
 - Grad-CAM test grid reviewed by eye: fewer than half of the heatmaps sit on brain structures
   inside the skull; the rest sit on the skull edge, the near field or below the head, also for
   correct suggestions (results.md section 7).
-- The 0.5 referral floor mattered on test: the top-class rule alone would have missed a small
-  share of one abnormal picture's copies (sensitivity 99.4 % vs 100 % for the rule with the floor).
+- The 0.5 referral floor mattered on test: some copies of abnormal pictures had "normal" as the
+  top class (0.6 % of the abnormal picture weight; top-class sensitivity 99.4 %), and all of them
+  had P(normal) below 0.5, so the rule with the floor referred every abnormal picture (100 %).
 - Interface checked on the real model at 1366 x 657 in Chrome and Edge (headless, same machine):
   every page, the referred, not-referred and rejected states, no console errors. Fixed: chart
   text scaling in the reliability diagrams, overlapping labels in the referral chart, two-decimal
