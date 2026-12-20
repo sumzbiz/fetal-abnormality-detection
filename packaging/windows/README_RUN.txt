@@ -17,7 +17,7 @@ Start
    Good places: C:\FetalScanCheck or your Documents folder. Avoid OneDrive and network folders.
 2. Double-click start.bat.
    - The first start sets up Python and the packages inside this folder. With the normal
-     package this needs the internet and takes a few minutes (about 100 MB of downloads).
+     package this needs the internet and takes a few minutes (about 110 MB of downloads).
      The offline package needs no internet.
    - Later starts take a few seconds.
 3. Your browser opens at http://127.0.0.1:8000 . If it does not, type that address into
@@ -44,6 +44,9 @@ If something goes wrong
 - "Port 8000 is used by another program": close that program or restart the computer.
 - Set-up failed: check the internet connection and run start.bat again, or use the
   offline package. The details are in logs\setup.log.
+- "Missing the Microsoft Visual C++ Redistributable": download and install it from
+  Microsoft (https://aka.ms/vc14/vc_redist.x64.exe, the x64 file; it needs administrator
+  rights), then run start.bat again.
 - The page says the server is not running: run start.bat again.
 - To start completely fresh, delete the .venv folder and run start.bat.
 

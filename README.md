@@ -26,12 +26,15 @@ All measured numbers are in **[docs/results.md](docs/results.md)**. That file is
 script that measured it. The test set was evaluated once, after model selection on validation.
 Short version: the data is a small public collection, so the 16-class accuracy is modest and
 several rare classes cannot be measured at all. The referral rule (abnormal vs normal) is the
-more useful output. Read the limitations below before drawing conclusions.
+more useful output, but its numbers are probably flattered: every normal picture in the data comes
+from one source and every anomaly from another. Read the limitations below before drawing
+conclusions.
 
 Model details: [docs/model_card.md](docs/model_card.md). Dataset details:
 [docs/dataset_card.md](docs/dataset_card.md). Decisions and their reasons, by date:
 [docs/progress_log.md](docs/progress_log.md). Changes the Review 2 deck needs:
-[docs/deck_updates.md](docs/deck_updates.md).
+[docs/deck_updates.md](docs/deck_updates.md). Checks to run on the demo laptop:
+[docs/laptop_checklist.md](docs/laptop_checklist.md).
 
 ## Architecture
 
@@ -80,6 +83,31 @@ built from [packaging/windows](packaging/windows) by `scripts/make_release.py`.
 Everything runs locally: no external calls, no telemetry. Uploaded images are kept in memory
 for the report only and are not written to disk unless `FSC_STORE_UPLOADS=true` is set.
 
+<!-- release-measurements: generated from reports/release_test_*.json -->
+### Measured package size and first start
+
+Measured on the development laptop (Ryzen 7 7840HS, Windows 11) by `scripts/test_release.py`;
+the results are in `reports/release_test_online.json`, `reports/release_test_offline.json` and
+`reports/release_test_online_uv_fallback.json`. Each zip was extracted into a new folder whose
+path contains spaces and started with PATH cut down to the Windows system folders; the offline
+zip ran with the internet blocked. MB as Windows shows them (1 MB = 1,048,576 bytes).
+
+| | FetalScanCheck.zip | FetalScanCheck_offline.zip |
+|---|---|---|
+| Zip size | 36.4 MB | 143.3 MB |
+| Extracted | 55.4 MB | 196.7 MB |
+| Disk space after the first start | 393.4 MB | 466.0 MB |
+| First start (sets up Python and the packages) | 22.6 s, with internet | 18.2 s, no internet |
+| Later starts | 7.8 s | 7.8 s |
+| One scan, whole pipeline (`benchmark.bat`, median, 2 threads) | 0.15 s | 0.14 s |
+
+The online first start downloaded 108.2 MB that uv lists in `logs\setup.log` (the Python 3.12
+archive and the larger packages; uv does not list the small ones), so on a slower connection it
+takes longer than here. If `tools\uv.exe` is missing, `start.bat` first installs uv with its
+official installer; that first start took 24.7 s. This laptop is faster than a typical low-spec
+one, so run `benchmark.bat` on the target machine.
+<!-- /release-measurements -->
+
 ## Develop and reproduce
 
 Requirements: Windows 11 or Linux, [uv](https://docs.astral.sh/uv/), Node 22 for the interface,
@@ -120,6 +148,10 @@ cd app/frontend && npm ci && npm run build && cd ../..
 uv run python -m app.backend.serve               # http://127.0.0.1:8000
 uv run python scripts/make_samples.py            # optional demo images (git-ignored)
 uv run python scripts/make_release.py            # dist/FetalScanCheck.zip and the offline zip
+uv run python scripts/test_release.py            # Windows: run a zip from a fresh folder, measure it
+uv run python scripts/test_release.py --offline  #   the offline zip, internet blocked
+uv run python scripts/test_release.py --remove-uv  # the uv installer fallback
+uv run python scripts/update_readme_release.py   # copy those measurements into this README
 ```
 
 MLflow runs are stored locally (`mlflow.db`, `mlruns/`); view them with
@@ -173,9 +205,16 @@ pytorch-grad-cam, MLflow, ONNX Runtime, FastAPI, ReportLab, React, Vite.
   measured on validation or test.
 - No patient identifiers: cases were reconstructed from file names and image similarity, so some
   leakage between splits cannot be ruled out.
-- The test set is small, so the confidence intervals are wide.
-- The heatmap shows where the model looked, not why; the energy check only shows that it looks
-  inside the scan area.
+- Every normal picture comes from FETAL_PLANES_DB and every anomaly from one other, unnamed
+  source, so the model can tell normal from abnormal partly by image source (hospital, machine,
+  image style). The normal-vs-abnormal and referral results are probably flattered and are not
+  screening accuracy.
+- The test set is small, so the confidence intervals are wide. On test, one comparison model
+  (EfficientNet-B0) scored higher than the chosen one, within those intervals; the choice was
+  made on validation and was not changed.
+- The heatmap shows where the model looked, not why. The energy check only shows that it looks
+  inside the scan area; by eye, fewer than half of the test heatmaps sit on brain structures
+  inside the skull, so a correct suggestion does not show that the model used the anomaly.
 - Speed was measured on the development laptop; run `benchmark.bat` on the target machine.
 - Not a medical device; not for clinical use.
 

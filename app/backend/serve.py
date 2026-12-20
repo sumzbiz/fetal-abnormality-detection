@@ -5,6 +5,7 @@ python -m app.backend.serve --running    exit 0 if FetalScan Check already answe
 python -m app.backend.serve --port-free  exit 0 if nothing is listening on the port
 python -m app.backend.serve --wait 120   wait until the server answers (exit 1 on timeout)
 python -m app.backend.serve --stop       stop the server that answers on the port
+python -m app.backend.serve --check-runtime  exit 0 if the compiled packages load; else explain
 
 Stopping asks the running server for its process id through /api/health, so only the process
 that is really serving FetalScan Check is ended, never an unrelated one.
@@ -99,6 +100,35 @@ def stop(port: int) -> int:
     return 1
 
 
+VC_REDIST_URL = "https://aka.ms/vc14/vc_redist.x64.exe"
+
+
+def check_runtime() -> int:
+    """Return 0 if the compiled packages load. Otherwise print the likely fix and return 3.
+
+    ONNX Runtime needs msvcp140.dll from the Microsoft Visual C++ Redistributable, which the
+    package does not bundle. Most Windows computers have it; on one that does not, the server
+    would fail on start, so start.bat runs this first and shows a plain message instead.
+    """
+    try:
+        import cv2  # noqa: F401
+        import numpy  # noqa: F401
+        import onnxruntime  # noqa: F401
+        import PIL.Image  # noqa: F401
+    except ImportError as exc:
+        if sys.platform == "win32" and "DLL load failed" in str(exc):
+            print(
+                "  This computer is missing the Microsoft Visual C++ Redistributable (x64),\n"
+                "  which ONNX Runtime needs. Download and install it from Microsoft:\n"
+                f"    {VC_REDIST_URL}\n"
+                "  then run start.bat again. (Installing it needs administrator rights.)"
+            )
+        else:
+            print(f"  A required package could not be loaded: {exc}\n  See logs\\setup.log.")
+        return 3
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     group = ap.add_mutually_exclusive_group()
@@ -106,7 +136,10 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--port-free", action="store_true")
     group.add_argument("--wait", type=float, metavar="SECONDS")
     group.add_argument("--stop", action="store_true")
+    group.add_argument("--check-runtime", action="store_true")
     args = ap.parse_args(argv)
+    if args.check_runtime:
+        return check_runtime()
     port = _port()
     if args.running:
         return 0 if _health(port) is not None else 1

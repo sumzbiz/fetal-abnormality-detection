@@ -49,7 +49,7 @@ if not exist "%PY%" (
   if defined OFFLINE (
     echo   Using the files inside this folder, no internet needed.
   ) else (
-    echo   This needs the internet and takes a few minutes, about 100 MB.
+    echo   This needs the internet and takes a few minutes, about 110 MB.
   )
   echo   Progress is written to logs\setup.log
   echo.
@@ -64,6 +64,10 @@ if not exist "%PY%" (
   echo   Set-up finished.
   echo.
 )
+
+rem The compiled packages need the Microsoft Visual C++ runtime; explain if it is missing.
+"%PY%" -m app.backend.serve --check-runtime
+if errorlevel 1 goto :fail
 
 rem Already running? Then just open it.
 "%PY%" -m app.backend.serve --running

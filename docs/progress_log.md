@@ -371,3 +371,40 @@ with a VOI window); errors; no torch import at runtime.
   text scaling in the reliability diagrams, overlapping labels in the referral chart, two-decimal
   labels and a squashed axis in the selection chart, fractional counts shown as "16.0", and the
   chosen model's row missing from the test comparison table.
+
+## 2026-12-20: M9 release with the real model
+
+- `scripts/make_release.py` rebuilt both zips with the released models. New
+  `scripts/test_release.py` extracts a zip into a new folder whose path has spaces, runs
+  start.bat with PATH cut down to the Windows system folders (offline: internet blocked by a
+  proxy setting that points at a closed port), checks /api/health, analyses a sample, downloads
+  its PDF, runs stop.bat, a second start and benchmark.bat, and writes
+  `reports/release_test_*.json`. `scripts/update_readme_release.py` copies the numbers into the
+  README, so none are typed by hand.
+- Problems found and fixed on the way:
+  - The test script hung at first: it read start.bat's output through a pipe, and the server
+    that start.bat leaves running inherits that pipe, so it never closed. Output now goes to a
+    log file. The package itself was fine (the server answered on its port).
+  - The first size count said 1,011 MB after set-up. uv hard-links the packages from its cache
+    into .venv, so a plain sum counted them twice; files are now counted once.
+  - make_release.py printed MB as Windows shows them (1,048,576 bytes) and the test used
+    decimal MB. Both now use the Windows convention, which is what File Explorer will show.
+  - start.bat and README_RUN.txt promised "about 100 MB" of downloads. uv's setup log lists
+    108 MB (Python 3.12 archive and the larger packages; small ones are not listed), so both now
+    say about 110 MB.
+- The uv fallback was tested: with tools\uv.exe deleted, start.bat installed uv with its official
+  installer (pinned to the version the package was built with) and the app started.
+- DLL check of the installed package (import tables read with pefile): ONNX Runtime needs
+  msvcp140.dll and msvcp140_1.dll from the Microsoft Visual C++ Redistributable, which the
+  package does not bundle (Python brings vcruntime140*.dll; numpy carries its own renamed copy).
+  This laptop has the redistributable installed system-wide, which is why every test passed. On
+  a computer without it the server would fail on start and start.bat would only say, after two
+  minutes, that it did not start. Decision: do not copy Microsoft's DLLs into the package (their
+  redistribution terms come with a Visual Studio licence); instead start.bat now runs
+  `serve --check-runtime` first, which names the missing redistributable and gives Microsoft's
+  download link (aka.ms/vc14/vc_redist.x64.exe, checked to resolve to download.visualstudio
+  .microsoft.com). Tested with a simulated "DLL load failed" error (tests/test_runtime_check.py);
+  it could not be tested for real here without uninstalling the redistributable.
+- Not tested here: a real low-spec laptop, Windows SmartScreen on a downloaded zip (a zip made
+  locally carries no download mark), and a computer without the Visual C++ Redistributable.
+  These are on the checklist for Preethi's laptop.
