@@ -13,32 +13,123 @@ Source: `reports/data_summary.json` (scripts/build_splits.py); details in [datas
 
 ## 2. Model comparison on validation (model selection)
 
-_Not measured yet._
+Source: `reports/val_comparison.json` (scripts/compare_runs.py), `reports/latency_candidates.json` (scripts/benchmark_latency.py), `reports/selection.json` (scripts/select_model.py). Figure: [val_macro_f1.png](../reports/figures/val_macro_f1.png).
+
+| Model | Val macro-F1 (mean ± SD, 3 seeds) | Seeds | Val accuracy | Best epoch | Train min | CPU ms (4 threads) | Params (M) |
+|---|---|---|---|---|---|---|---|
+| ConvNeXt-Tiny | 0.278 ± 0.042 | 0.310, 0.231, 0.293 | 56.7 % | 12 | 3.1 | 56 | 27.8 |
+| DenseNet-121 | 0.273 ± 0.046 | 0.250, 0.326, 0.243 | 57.1 % | 15 | 3.8 | 31 | 7.0 |
+| EfficientNet-B0 | 0.255 ± 0.002 | 0.253, 0.257, 0.255 | 56.9 % | 15 | 2.9 | 7 | 4.0 |
+| MobileNetV3-Large **(chosen)** | 0.250 ± 0.012 | 0.239, 0.248, 0.263 | 57.0 % | 5 | 2.0 | 4 | 4.2 |
+| Baseline CNN (from scratch) | 0.230 ± 0.019 | 0.209, 0.234, 0.247 | 52.2 % | 15 | 3.5 | 23 | 1.9 |
+| ResNet-50 | 0.201 ± 0.013 | 0.196, 0.216, 0.191 | 50.3 % | 18 | 3.5 | 40 | 23.5 |
+
+Latency: classifier forward pass only, one 224x224 image, ONNX Runtime CPU; CPU affinity 4 logical CPUs (AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD).
+
+**Rule (fixed before training):** highest mean validation macro-F1 among architectures under 2 s (4 threads); if others are within 1 SD of the top, the fastest of those; best seed by validation macro-F1 then loss
+
+**Chosen:** MobileNetV3-Large, seed 2 (`models/checkpoints/mobilenetv3_large_s2.pt`). Highest mean: convnext_tiny; within one SD of it: convnext_tiny, densenet121, efficientnet_b0, mobilenetv3_large.
 
 ## 3. Calibration and the referral threshold (validation)
 
-_Not measured yet._
+Source: `reports/calibration.json` (scripts/calibrate.py). Figure: [reliability_val.png](../reports/figures/reliability_val.png).
 
-_Not measured yet._
+- Temperature T = 1.751 fitted on validation logits (picture-weighted NLL 2.071 -> 1.774).
+- Expected calibration error (15 bins): 0.152 before, 0.140 after. With 33 validation pictures the bins are sparse, so ECE is a rough guide.
+
+Source: `reports/referral_threshold.json` (scripts/choose_threshold.py). Figure: [referral_tradeoff_val.png](../reports/figures/referral_tradeoff_val.png).
+
+Rule: refer if the top class is not normal, or if normal is suggested with a calibrated confidence below the threshold. The threshold is the smallest value whose validation sensitivity (abnormal pictures referred) is at least 97 %, but at least 0.50 (see below).
+
+- Target reached on validation: yes. Chosen threshold **0.500**: 100.0 % of abnormal and 10.3 % of normal validation pictures referred (overall referral rate 59.2 %).
+- The 97 % rule alone gave 0.000, because no abnormal validation picture was called normal. A floor of 0.50 applies. Below 0.5 the calibrated probability of some anomaly (1 - P(normal)) exceeds P(normal), even when normal is the single most likely of the 16 classes; a screening tool should refer. Added after the plan's rule gave 0 on validation, before the test run.
+- At threshold 0 (refer only non-normal suggestions): sensitivity 100.0 %, normal referred 0.7 %.
+- Validation has only 18 abnormal and 15 normal pictures, so the threshold is uncertain.
 
 ## 4. Test set (evaluated once)
 
-_Not measured yet._
+Source: `reports/test_metrics.json` (scripts/evaluate.py), run once on 2026-12-20T08:54:36; the marker `reports/test_run.json` records the commit (fb04ac0f95) and the ONNX checksums. The run uses the shipped ONNX pipeline (decode -> preprocess -> plane check -> classify -> CAM); 282 of 282 files gave exactly the cached training preprocessing.
+
+Test set: 31 pictures from 15 cases (282 files). Model mobilenetv3_large-s2-20261220-42c27fad, T = 1.751, referral threshold 0.500. 95 % CIs: 2,000 case-level bootstrap resamples, stratified by normal/abnormal.
+
+| Measure | Value | 95 % CI |
+|---|---|---|
+| Accuracy, 16 classes | 56.6 % | 39.5 to 71.4 % |
+| Macro-F1 over the 11 classes present | 0.282 | 0.243 to 0.485 |
+| Normal vs abnormal: sensitivity (top class not normal) | 99.4 % | 98.1 to 100.0 % |
+| Normal vs abnormal: specificity | 89.7 % | 69.7 to 98.7 % |
+| Normal vs abnormal: ROC AUC (1 - P(normal)) | 0.998 | 0.992 to 1.000 |
+| Referral rule: abnormal referred (sensitivity) | 100.0 % | 100.0 to 100.0 % |
+| Referral rule: normal not referred (specificity) | 72.0 % | 27.3 to 96.7 % |
+| Referral rate | 65.1 % | 45.9 to 89.7 % |
+| Expected calibration error (test) | 0.157 | |
+
+**Read the normal-vs-abnormal rows with care.** Every normal picture in this dataset is a FETAL_PLANES_DB image and every anomaly comes from one other, unnamed source ([dataset_card.md](dataset_card.md), item 2), so a model can separate them partly by image source (hospital, machine, image style) instead of anatomy. These numbers are probably flattered and say little about real screening performance.
+
+For scale: always answering "normal" would score 48.4 % accuracy here (15 of 31 test pictures are normal).
+
+Missed abnormal pictures (not referred): 0.00 of 16.
+
+Figures: [confusion_matrix_test.png](../reports/figures/confusion_matrix_test.png) (share of each row), [confusion_matrix_counts_test.png](../reports/figures/confusion_matrix_counts_test.png) (picture counts), [per_class_recall_test.png](../reports/figures/per_class_recall_test.png), [roc_test.png](../reports/figures/roc_test.png). The Grad-CAM grid (`reports/figures/scans/gradcam_test_grid.png`) shows dataset images and is kept out of the repository.
+
+### Per class (test)
+
+| Class | Test pictures | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Normal | 15 | 99 % | 90 % | 0.94 |
+| Arnold-Chiari malformation | 1 | 46 % | 20 % | 0.28 |
+| Arachnoid cyst | 1 | 28 % | 54 % | 0.37 |
+| Cerebellar hypoplasia | 1 | 30 % | 79 % | 0.43 |
+| Colpocephaly | 2 | 31 % | 8 % | 0.12 |
+| Encephalocele | 1 | 27 % | 8 % | 0.13 |
+| Holoprosencephaly | 0 | not measurable | not measurable | |
+| Hydranencephaly | 0 | not measurable | not measurable | |
+| Intracranial haemorrhage | 1 | 44 % | 45 % | 0.45 |
+| Intracranial tumour | 0 | not measurable | not measurable | |
+| Mega cisterna magna | 0 | not measurable | not measurable | |
+| Mild ventriculomegaly | 3 | 27 % | 63 % | 0.38 |
+| Moderate ventriculomegaly | 2 | 0 % | 0 % | 0.00 |
+| Porencephaly | 2 | 0 % | 0 % | 0.00 |
+| Severe ventriculomegaly | 2 | 0 % | 0 % | 0.00 |
+| Vein of Galen malformation | 0 | not measurable | not measurable | |
+
+Classes with one or two test pictures swing by 50-100 points with a single scan; read them as anecdotes, not estimates.
 
 ## 5. Baseline vs transfer learning on the test set (deck slide 15)
 
-_Not measured yet._
+Source: `reports/test_metrics.json` (comparison_models, scripts/evaluate.py). Best seed of each architecture by validation macro-F1, PyTorch on the cached test images, no temperature and no referral threshold (top class only). Selection was done on validation before this run; these rows did not influence it.
+
+| Model | Seed | Val macro-F1 | Test accuracy | Test macro-F1 | Sensitivity | Specificity | AUC |
+|---|---|---|---|---|---|---|---|
+| MobileNetV3-Large (chosen; ONNX pipeline, calibrated) | 2 | 0.263 | 56.6 % | 0.282 | 99.4 % | 89.7 % | 0.998 |
+| Baseline CNN (from scratch) | 2 | 0.247 | 48.5 % | 0.246 | 88.1 % | 72.4 % | 0.931 |
+| ResNet-50 | 1 | 0.216 | 48.1 % | 0.207 | 96.5 % | 83.0 % | 0.984 |
+| EfficientNet-B0 | 1 | 0.257 | 62.0 % | 0.327 | 99.7 % | 96.7 % | 0.996 |
+
+On this test set EfficientNet-B0 scored higher than the chosen MobileNetV3-Large on accuracy or macro-F1. Their scores lie inside the chosen model's 95 % confidence intervals. The choice was not changed after seeing this: picking the model on test results would be tuning on the test set.
+
+Baseline vs transfer learning: the baseline CNN trained from scratch reached 48.5 % accuracy and macro-F1 0.246; the pretrained models ranged from 48.1 % to 62.0 % accuracy (chosen model 56.6 %).
 
 ## 6. Plane check
 
 Source: `reports/plane_check_val.json` (scripts/train_plane_check.py).
 
 - mobilenetv3_large trained on FETAL_PLANES_DB brain planes (+ Roboflow training files) vs other planes; best epoch 7; FPDB validation AUC 1.0000.
-- Threshold 0.969 (set so that about 99 % of validation brain images pass): FPDB validation brain accepted 99.1 %, other planes rejected 100.0 %, Roboflow validation pictures accepted 99.6 %.
+- Threshold 0.969 (the highest value that still accepts at least 99 % of the brain images in both validation sources): FPDB validation brain accepted 99.1 %, other planes rejected 100.0 %, Roboflow validation pictures accepted 99.6 %.
+
+On the test sets (scripts/evaluate.py):
+
+- FETAL_PLANES_DB test patients (895): brain accepted 97.9 % of 1406, other planes rejected 99.9 % of 3799, AUC 0.9997.
+- Roboflow test pictures accepted: 97.6 % (0.73 pictures rejected).
+- External normal check (1406 images): FETAL_PLANES_DB test brain images (trans-thalamic/-cerebellar/-ventricular) from patients not in the Roboflow data; screening images, mostly normal fetuses. Called normal: 92.7 %. These come from the same source as the training normals (other patients), so this checks consistency within that source, not generalisation to new hospitals.
 
 ## 7. Grad-CAM check and speed
 
-_Not measured yet._
+Source: `reports/test_metrics.json` (scripts/evaluate.py).
+
+- Reviewed by eye on 2026-12-20 (not a measurement): in the test grid (`reports/figures/scans/gradcam_test_grid.png`, two correct and up to two wrong examples per class), fewer than half of the heatmaps sit on brain structures inside the skull; the rest sit on the skull edge, the near field under the probe or the area below the head, also for several correct suggestions. A correct suggestion therefore does not show that the model used the anomaly itself.
+- Share of CAM energy inside the detected scan area: mean 93.1 %, minimum 58.9 %; files with at least 90 % inside: 75.8 %. No lesion or skull annotations exist in this dataset, so whether heatmaps fall on the lesion cannot be measured; this checks only that they stay on the scan.
+- Whole pipeline per scan (decode to heatmap) on this laptop's CPU, ONNX Runtime: median 0.23 s, 95th percentile 0.29 s with 4 threads; median 0.17 s with 2 threads (more threads do not help this small model). Target: under 2 s. A slower laptop will take longer: run benchmark.bat there.
 
 ## 8. Context: published results
 
@@ -46,6 +137,10 @@ Xie et al. (2020, Ultrasound Obstet Gynecol 56:579-587) reported 96.9 % sensitiv
 
 ## 9. What did not work well (stated plainly)
 
-- Many files in the public dataset are flipped, stretched or re-coloured copies of the same picture; after grouping, the real amount of data is about a tenth of the file count.
+- Validation macro-F1 of the chosen model is 0.250 ± 0.012, which is low. With 141 training pictures in all, each anomaly class has between 1 and 14 training pictures.
+- 5 classes have no test picture (Holoprosencephaly, Hydranencephaly, Intracranial tumour, Mega cisterna magna, Vein of Galen malformation), so the model's ability to recognise them is unknown.
+- The test set is small, so the confidence intervals above are wide; a new set of patients could give quite different numbers.
+- Many files in the public dataset are flipped, stretched or re-coloured copies of the same picture: after grouping, 205 distinct pictures remain from 1,768 files (12%).
+- Normal and abnormal pictures come from different sources (all normals are FETAL_PLANES_DB images), so the strong normal-vs-abnormal and referral numbers are probably flattered by source differences; they cannot be taken as screening accuracy.
 - There are no patient identifiers; cases were reconstructed from file names and image similarity, so some leakage between splits cannot be ruled out.
 - The heatmap check only shows that the model looks inside the scan, not that it looks at the lesion.

@@ -343,3 +343,30 @@ with a VOI window); errors; no torch import at runtime.
 - Spec items added: a counts confusion matrix next to the normalised one; start.bat installs uv
   with its official installer (same version, into tools\, PATH untouched) if the bundled
   tools\uv.exe is missing in the normal package.
+
+## 2026-12-20: M5 test evaluation (once), docs and interface on the real model
+
+- `scripts/evaluate.py` ran once, 08:54:36-08:55:57, at commit fb04ac0 with a clean working tree
+  (checked with `git status` just before). `reports/test_run.json` says `git_dirty: True` only
+  because the marker is written at the end of the run, when the run's own new output files
+  (test_metrics.json, figures) are still untracked. The test split has not been used again.
+- Results are in results.md sections 4-7. In short: 16-class accuracy is modest with a wide
+  interval; the referral rule referred every abnormal test picture; several classes have one or
+  two test pictures and five have none. The normal-vs-abnormal figures are probably flattered,
+  because every normal picture comes from FETAL_PLANES_DB and every anomaly from another source
+  (dataset card, item 2); this caveat is now next to those numbers in results.md, the model card,
+  the deck notes and the Model performance page.
+- On test, EfficientNet-B0 (one of the comparison models) scored higher than the chosen
+  MobileNetV3-Large; its scores are inside the chosen model's confidence intervals. The model was
+  not changed: choosing on test results would be tuning on the test set. Stated in results.md
+  section 5 and on the Model performance page.
+- Grad-CAM test grid reviewed by eye: fewer than half of the heatmaps sit on brain structures
+  inside the skull; the rest sit on the skull edge, the near field or below the head, also for
+  correct suggestions (results.md section 7).
+- The 0.5 referral floor mattered on test: the top-class rule alone would have missed a small
+  share of one abnormal picture's copies (sensitivity 99.4 % vs 100 % for the rule with the floor).
+- Interface checked on the real model at 1366 x 657 in Chrome and Edge (headless, same machine):
+  every page, the referred, not-referred and rejected states, no console errors. Fixed: chart
+  text scaling in the reliability diagrams, overlapping labels in the referral chart, two-decimal
+  labels and a squashed axis in the selection chart, fractional counts shown as "16.0", and the
+  chosen model's row missing from the test comparison table.

@@ -1,0 +1,689 @@
+{
+  "produced_by": "scripts/evaluate.py",
+  "split": "test",
+  "evaluated": "2026-12-20T08:54:36",
+  "model_version": "mobilenetv3_large-s2-20261220-42c27fad",
+  "arch": "mobilenetv3_large",
+  "temperature": 1.7513697811168067,
+  "referral_threshold": 0.5,
+  "plane_check_version": "plane-mobilenetv3_large-20261220-3dbbe9f3",
+  "test_files": 282,
+  "test_pictures": 31,
+  "test_cases": 15,
+  "weighting": "each file 1 / copies of its picture (every picture counts once)",
+  "cache_matches_pipeline_files": 282,
+  "classes": [
+    {
+      "folder": "normal",
+      "display_name": "Normal",
+      "test_pictures": 15.000000000000002,
+      "measurable": true,
+      "precision": 0.9929720732383946,
+      "recall": 0.8970760233918127,
+      "f1": 0.9425912921348314
+    },
+    {
+      "folder": "anold-chiari-malformation",
+      "display_name": "Arnold-Chiari malformation",
+      "test_pictures": 0.9999999999999998,
+      "measurable": true,
+      "precision": 0.45747800586510273,
+      "recall": 0.20000000000000007,
+      "f1": 0.2783229259589653
+    },
+    {
+      "folder": "arachnoid-cyst",
+      "display_name": "Arachnoid cyst",
+      "test_pictures": 0.9999999999999998,
+      "measurable": true,
+      "precision": 0.28373909819120147,
+      "recall": 0.5384615384615387,
+      "f1": 0.37164308691298736
+    },
+    {
+      "folder": "cerebellah-hypoplasia",
+      "display_name": "Cerebellar hypoplasia",
+      "test_pictures": 0.9999999999999996,
+      "measurable": true,
+      "precision": 0.2958660527120398,
+      "recall": 0.7894736842105264,
+      "f1": 0.4304246029537286
+    },
+    {
+      "folder": "colphocephaly",
+      "display_name": "Colpocephaly",
+      "test_pictures": 1.9999999999999991,
+      "measurable": true,
+      "precision": 0.30957830624199867,
+      "recall": 0.07692307692307696,
+      "f1": 0.12322706671711055
+    },
+    {
+      "folder": "encephalocele",
+      "display_name": "Encephalocele",
+      "test_pictures": 1.0,
+      "measurable": true,
+      "precision": 0.2742616033755274,
+      "recall": 0.08333333333333333,
+      "f1": 0.127826941986234
+    },
+    {
+      "folder": "holoprosencephaly",
+      "display_name": "Holoprosencephaly",
+      "test_pictures": 0.0,
+      "measurable": false,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "folder": "hydracenphaly",
+      "display_name": "Hydranencephaly",
+      "test_pictures": 0.0,
+      "measurable": false,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "folder": "intracranial-hemorrdge",
+      "display_name": "Intracranial haemorrhage",
+      "test_pictures": 1.0000000000000002,
+      "measurable": true,
+      "precision": 0.44395980995404627,
+      "recall": 0.4545454545454545,
+      "f1": 0.44919027542456363
+    },
+    {
+      "folder": "intracranial-tumor",
+      "display_name": "Intracranial tumour",
+      "test_pictures": 0.0,
+      "measurable": false,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "folder": "m-magna",
+      "display_name": "Mega cisterna magna",
+      "test_pictures": 0.0,
+      "measurable": false,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    {
+      "folder": "mild-ventriculomegaly",
+      "display_name": "Mild ventriculomegaly",
+      "test_pictures": 3.0000000000000018,
+      "measurable": true,
+      "precision": 0.27203627948682974,
+      "recall": 0.6277777777777772,
+      "f1": 0.37958582583236034
+    },
+    {
+      "folder": "moderate-ventriculomegaly",
+      "display_name": "Moderate ventriculomegaly",
+      "test_pictures": 1.9999999999999993,
+      "measurable": true,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "folder": "polencephaly",
+      "display_name": "Porencephaly",
+      "test_pictures": 2.000000000000001,
+      "measurable": true,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "folder": "severe-ventriculomegaly",
+      "display_name": "Severe ventriculomegaly",
+      "test_pictures": 2.000000000000001,
+      "measurable": true,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "folder": "vein-of-galen",
+      "display_name": "Vein of Galen malformation",
+      "test_pictures": 0.0,
+      "measurable": false,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    }
+  ],
+  "accuracy": 0.5664236725357268,
+  "macro_f1": 0.2820738198109801,
+  "macro_f1_classes": [
+    "normal",
+    "anold-chiari-malformation",
+    "arachnoid-cyst",
+    "cerebellah-hypoplasia",
+    "colphocephaly",
+    "encephalocele",
+    "intracranial-hemorrdge",
+    "mild-ventriculomegaly",
+    "moderate-ventriculomegaly",
+    "polencephaly",
+    "severe-ventriculomegaly"
+  ],
+  "confusion_pictures": [
+    [
+      13.456140350877192,
+      0.0,
+      0.0,
+      0.21052631578947367,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.3333333333333333,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.2,
+      0.0,
+      0.0,
+      0.0,
+      0.06666666666666667,
+      0.13333333333333333,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.5333333333333333,
+      0.0,
+      0.0,
+      0.06666666666666667,
+      0.0
+    ],
+    [
+      0.0,
+      0.15384615384615385,
+      0.5384615384615385,
+      0.15384615384615385,
+      0.0,
+      0.15384615384615385,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.7894736842105261,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.05263157894736842,
+      0.0,
+      0.0,
+      0.15789473684210525,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.3333333333333333,
+      0.15384615384615385,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.5128205128205123,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.25,
+      0.08333333333333333,
+      0.0,
+      0.08333333333333333,
+      0.0,
+      0.41666666666666663,
+      0.16666666666666666,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.5454545454545455,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.4545454545454546,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.08333333333333333,
+      0.0,
+      0.13333333333333333,
+      0.0,
+      0.0,
+      0.08333333333333333,
+      0.3,
+      0.25,
+      0.0,
+      0.0,
+      1.8833333333333329,
+      0.26666666666666666,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.9473684210526312,
+      0.0,
+      0.05263157894736842,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.8999999999999999,
+      0.0,
+      0.1,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.1,
+      0.0,
+      0.0,
+      0.0,
+      0.1,
+      0.0,
+      0.0,
+      0.25,
+      1.5500000000000003,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.09523809523809523,
+      0.0,
+      0.16190476190476188,
+      0.41904761904761906,
+      0.19047619047619047,
+      0.0,
+      0.0,
+      0.2,
+      0.0,
+      0.0,
+      0.047619047619047616,
+      0.35238095238095235,
+      0.4666666666666666,
+      0.06666666666666667,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "normal_vs_abnormal": {
+    "sensitivity": 0.9940476190476191,
+    "specificity": 0.8970760233918128,
+    "auc": 0.9978499076075253
+  },
+  "referral": {
+    "sensitivity": 1.0,
+    "specificity": 0.7204678362573098,
+    "referral_rate": 0.651386530843237,
+    "missed_abnormal_pictures": 0.0,
+    "abnormal_pictures": 16.0,
+    "normal_pictures": 15.0,
+    "missed_by_class": {}
+  },
+  "ci95": {
+    "accuracy": [
+      0.39523297448165867,
+      0.7141057306846779
+    ],
+    "macro_f1": [
+      0.24343683277306188,
+      0.484602331460768
+    ],
+    "sensitivity": [
+      0.9809523809523811,
+      1.0
+    ],
+    "specificity": [
+      0.6969696969696966,
+      0.986842105263158
+    ],
+    "auc": [
+      0.9921116384319193,
+      1.0
+    ],
+    "referral_sensitivity": [
+      1.0,
+      1.0
+    ],
+    "referral_specificity": [
+      0.2727272727272727,
+      0.9671052631578947
+    ],
+    "referral_rate": [
+      0.4586466165413534,
+      0.8965517241379309
+    ]
+  },
+  "ece_test": 0.1572474110902869,
+  "reliability_test": {
+    "bin_lower": [
+      0.06666666666666667,
+      0.13333333333333333,
+      0.2,
+      0.26666666666666666,
+      0.3333333333333333,
+      0.4,
+      0.4666666666666667,
+      0.5333333333333333,
+      0.6,
+      0.6666666666666666,
+      0.7333333333333333,
+      0.8
+    ],
+    "bin_upper": [
+      0.13333333333333333,
+      0.2,
+      0.26666666666666666,
+      0.3333333333333333,
+      0.4,
+      0.4666666666666667,
+      0.5333333333333333,
+      0.6,
+      0.6666666666666666,
+      0.7333333333333333,
+      0.8,
+      0.8666666666666667
+    ],
+    "confidence": [
+      0.11933931373603278,
+      0.18336803856123024,
+      0.2277004151576591,
+      0.29220333800268283,
+      0.3658283379600051,
+      0.42990980994933126,
+      0.4969036087666285,
+      0.5703134732697797,
+      0.6407965899829055,
+      0.6855585562510134,
+      0.7564823150239355,
+      0.8171153154328283
+    ],
+    "accuracy": [
+      0.0,
+      0.37479448189231784,
+      0.30782478542133535,
+      0.21121530683999623,
+      0.3161421192975014,
+      0.6220332566469612,
+      0.34386172094604156,
+      0.7821782178217821,
+      0.842954293847857,
+      0.9716981132075472,
+      1.0,
+      1.0
+    ],
+    "weight": [
+      0.07692307692307693,
+      2.558896366791104,
+      5.1814413656518905,
+      4.558565995408099,
+      2.413175421070158,
+      2.3170715249662615,
+      1.0596482464903516,
+      3.543859649122807,
+      3.413225371120108,
+      1.8596491228070173,
+      2.5789473684210527,
+      1.43859649122807
+    ]
+  },
+  "plane_check": {
+    "threshold": 0.9693532228719423,
+    "roboflow_test_accepted": 0.9764208909370199,
+    "roboflow_test_rejected_pictures": 0.730952380952381,
+    "fetal_planes_db_test": {
+      "patients": 895,
+      "brain_images": 1406,
+      "other_images": 3799,
+      "brain_accepted": 0.9786628733997155,
+      "other_rejected": 0.9989470913398263,
+      "auc": 0.9996864114498949,
+      "per_plane_accepted": {
+        "Fetal abdomen": {
+          "images": 358,
+          "accepted": 0.0
+        },
+        "Fetal brain": {
+          "images": 1406,
+          "accepted": 0.9786628733997155
+        },
+        "Fetal femur": {
+          "images": 524,
+          "accepted": 0.0
+        },
+        "Fetal thorax": {
+          "images": 660,
+          "accepted": 0.0
+        },
+        "Maternal cervix": {
+          "images": 645,
+          "accepted": 0.0
+        },
+        "Other": {
+          "images": 1612,
+          "accepted": 0.0024813895781637717
+        }
+      },
+      "external_normal_check": {
+        "what": "FETAL_PLANES_DB test brain images (trans-thalamic/-cerebellar/-ventricular) from patients not in the Roboflow data; screening images, mostly normal fetuses",
+        "images": 1406,
+        "called_normal": 0.9267425320056899,
+        "top_classes": {
+          "0": 1303,
+          "2": 1,
+          "3": 27,
+          "4": 35,
+          "8": 3,
+          "10": 4,
+          "11": 22,
+          "12": 7,
+          "13": 4
+        }
+      }
+    }
+  },
+  "gradcam": {
+    "energy_inside_scan_mean": 0.9308932616398091,
+    "energy_inside_scan_min": 0.5887711048126221,
+    "files_with_at_least_90_percent_inside": 0.7581313706101481,
+    "note": "No lesion or skull annotations exist in this dataset, so whether heatmaps fall on the lesion cannot be measured; this checks only that they stay on the scan."
+  },
+  "latency_full_pipeline": {
+    "threads_2": {
+      "files": 20,
+      "median_ms": 173.56149999977788,
+      "p95_ms": 198.04295000067214
+    },
+    "threads_4": {
+      "files": 20,
+      "median_ms": 230.8499999999185,
+      "p95_ms": 292.04901500061175
+    }
+  },
+  "comparison_models": {
+    "baseline_cnn": {
+      "seed": 2,
+      "val_macro_f1": 0.2469358095484561,
+      "accuracy": 0.4845578021299583,
+      "macro_f1": 0.24594179891479498,
+      "sensitivity": 0.8809584056294583,
+      "specificity": 0.7239766081871344,
+      "auc": 0.9306110311408097
+    },
+    "resnet50": {
+      "seed": 1,
+      "val_macro_f1": 0.21559570520843105,
+      "accuracy": 0.4813961081363458,
+      "macro_f1": 0.207429703947697,
+      "sensitivity": 0.9654304029304028,
+      "specificity": 0.8304093567251462,
+      "auc": 0.9840596400880335
+    },
+    "efficientnet_b0": {
+      "seed": 1,
+      "val_macro_f1": 0.25721307109382013,
+      "accuracy": 0.6198590317435817,
+      "macro_f1": 0.32667635532388656,
+      "sensitivity": 0.9970238095238095,
+      "specificity": 0.967251461988304,
+      "auc": 0.9961505672689883
+    }
+  }
+}

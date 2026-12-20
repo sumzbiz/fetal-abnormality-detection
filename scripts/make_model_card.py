@@ -117,6 +117,9 @@ def model_card(meta, plane, selection, comparison, latency, cal, thr, test, data
             f"{pct(test['normal_vs_abnormal']['specificity'])}, AUC "
             f"{test['normal_vs_abnormal']['auc']:.3f}.",
             f"- Calibration error on test (ECE): {test['ece_test']:.3f}.",
+            "- The normal-vs-abnormal and referral figures are probably flattered: every normal "
+            "picture is a FETAL_PLANES_DB image and every anomaly comes from another source, so "
+            "the model can partly tell them apart by source (results.md section 4).",
             "",
         ]
     else:
@@ -145,7 +148,11 @@ def model_card(meta, plane, selection, comparison, latency, cal, thr, test, data
         "with grouping, leakage between splits cannot be fully excluded without patient IDs.",
         "- A wrong but confident suggestion is possible; the referral rule is deliberately "
         "cautious, so many normal scans are referred as well.",
-        "- Heatmaps can highlight the right region for the wrong reason.",
+        "- Normal and abnormal training pictures come from different sources (all normals are "
+        "FETAL_PLANES_DB images), so the model can partly learn the source instead of the anatomy.",
+        "- Heatmaps can highlight the right region for the wrong reason; in the test heatmap grid "
+        "fewer than half sit on brain structures inside the skull (reviewed by eye, results.md "
+        "section 7).",
         "",
         "## Data licences",
         "",
@@ -204,6 +211,15 @@ def deck_updates(meta, selection, test, data) -> str:
         )
     if selection:
         lines.append(f"- Selection rule to state on the slide: {selection['rule']}")
+    thr = load(REPORTS_DIR / "referral_threshold.json")
+    if thr and thr.get("floor_applied"):
+        lines.append(
+            f"- **Slides 11, 12 (decision rule):** referral threshold {thr['chosen']['threshold']:.2f}. "
+            f"The planned rule (smallest threshold with at least "
+            f"{100 * thr['target_sensitivity']:.0f} % validation sensitivity) gave "
+            f"{thr['rule_threshold']:.2f}, so a floor of {thr['floor']:.2f} applies (results.md "
+            "section 3)."
+        )
     lines += ["", "## Slide 15: from planned experiments to results", ""]
     if test:
         lines += [
@@ -213,7 +229,11 @@ def deck_updates(meta, selection, test, data) -> str:
             "- Per-class recall and the confusion matrix: results.md section 4 and "
             "reports/figures/confusion_matrix_test.png; mark the classes without test pictures "
             "as not measurable.",
-            "- Heatmaps inside the skull: results.md section 7 (energy inside the scan area).",
+            "- Heatmaps inside the skull: results.md section 7. The energy check only shows that "
+            "they stay on the scan; by eye, fewer than half sit on brain structures inside the "
+            "skull. Say so on the slide.",
+            "- Normal vs abnormal: present it with the caveat that all normal pictures come from "
+            "FETAL_PLANES_DB and all anomalies from another source (results.md section 4).",
             "- Under 2 s per scan on a laptop CPU: results.md section 7, plus benchmark.bat on "
             "Preethi's laptop.",
         ]

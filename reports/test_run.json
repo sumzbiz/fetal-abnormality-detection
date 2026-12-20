@@ -1,0 +1,11 @@
+{
+  "status": "done",
+  "started": "2026-12-20T08:54:36",
+  "finished": "2026-12-20T08:55:57",
+  "model_version": "mobilenetv3_large-s2-20261220-42c27fad",
+  "classifier_onnx_sha256": "42c27fadc432a99b577c8b4aad032d64658e35ab166cbd71c4220808a22e9877",
+  "plane_check_onnx_sha256": "3dbbe9f332e6204699bb78695389ac6466335ace31797e22df575039f8cda20a",
+  "git_commit": "fb04ac0f955e4dd95638d10c7754236d6c1d1a63",
+  "git_dirty": "True",
+  "test_files": 282
+}

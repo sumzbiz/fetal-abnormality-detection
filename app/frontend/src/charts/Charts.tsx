@@ -169,9 +169,9 @@ export function Reliability({
   title: string;
 }) {
   const { show, hide, node } = useTip();
-  const w = 300;
-  const h = 220;
-  const pad = { l: 36, r: 10, t: 10, b: 34 };
+  const w = 520;
+  const h = 300;
+  const pad = { l: 44, r: 14, t: 30, b: 40 };
   const x = (v: number) => pad.l + v * (w - pad.l - pad.r);
   const y = (v: number) => h - pad.b - v * (h - pad.t - pad.b);
   return (
@@ -180,11 +180,11 @@ export function Reliability({
         {[0, 0.25, 0.5, 0.75, 1].map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} stroke={GRID} />
-            <text x={pad.l - 6} y={y(t) + 4} fontSize="10" textAnchor="end" fill={INK_3}>
-              {t.toFixed(2).replace(/0$/, "").replace(/\.$/, "")}
+            <text x={pad.l - 6} y={y(t) + 4} fontSize="10.5" textAnchor="end" fill={INK_3}>
+              {Math.round(t * 100)}%
             </text>
-            <text x={x(t)} y={h - pad.b + 14} fontSize="10" textAnchor="middle" fill={INK_3}>
-              {t}
+            <text x={x(t)} y={h - pad.b + 15} fontSize="10.5" textAnchor="middle" fill={INK_3}>
+              {Math.round(t * 100)}%
             </text>
           </g>
         ))}
@@ -216,7 +216,10 @@ export function Reliability({
           );
         })}
         <line x1={pad.l} x2={w - pad.r} y1={y(0)} y2={y(0)} stroke={AXIS} />
-        <text x={(pad.l + w - pad.r) / 2} y={h - 4} fontSize="10.5" textAnchor="middle" fill={INK_2}>
+        <text x={8} y={14} fontSize="11" fill={INK_2}>
+          Share of pictures suggested correctly
+        </text>
+        <text x={(pad.l + w - pad.r) / 2} y={h - 4} fontSize="11" textAnchor="middle" fill={INK_2}>
           Confidence of the top class
         </text>
       </svg>
@@ -244,6 +247,14 @@ export function ThresholdCurve({
     curve.map((p, i) => `${i ? "L" : "M"}${x(p.threshold).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
   const at = curve.reduce((best, p) => (Math.abs(p.threshold - chosen) < Math.abs(best.threshold - chosen) ? p : best), curve[0]);
   const endS = curve[curve.length - 1];
+  // Sensitivity label: above its line, or below it when the line runs along the top.
+  const sY = y(curve[0].sensitivity);
+  const sLabelY = sY - 8 < pad.t + 12 ? sY + 16 : sY - 8;
+  // Normal-referred label: right of the point where that curve crosses 50 %, below the curve.
+  const half = curve.find((p) => p.normal_referred >= 0.5);
+  const nLabel = half
+    ? { x: x(half.threshold) + 10, y: y(0.5) + 4, anchor: "start" as const }
+    : { x: x(1) - 4, y: y(endS.normal_referred) - 8, anchor: "end" as const };
   return (
     <div style={{ position: "relative" }}>
       <svg
@@ -286,10 +297,10 @@ export function ThresholdCurve({
         <path d={path("normal_referred")} fill="none" stroke={SERIES_2} strokeWidth="2" strokeLinejoin="round" />
         <circle cx={x(at.threshold)} cy={y(at.sensitivity)} r="4.5" fill={SERIES} stroke="#fff" strokeWidth="2" />
         <circle cx={x(at.threshold)} cy={y(at.normal_referred)} r="4.5" fill={SERIES_2} stroke="#fff" strokeWidth="2" />
-        <text x={x(1) - 4} y={y(endS.sensitivity) - 8} fontSize="11" textAnchor="end" fill={INK}>
+        <text x={x(0) + 6} y={sLabelY} fontSize="11" fill={INK}>
           abnormal scans referred
         </text>
-        <text x={x(1) - 4} y={y(endS.normal_referred) + 16} fontSize="11" textAnchor="end" fill={INK}>
+        <text x={nLabel.x} y={nLabel.y} fontSize="11" textAnchor={nLabel.anchor} fill={INK}>
           normal scans referred
         </text>
         <line x1={pad.l} x2={w - pad.r} y1={y(0)} y2={y(0)} stroke={AXIS} />
@@ -315,15 +326,18 @@ export function ComparisonDots({
   const left = 190;
   const right = 120;
   const h = rows.length * rowH + 30;
-  const x = (v: number) => left + v * (w - left - right);
+  const top = Math.max(...rows.flatMap((r) => [...r.seeds, r.mean + r.sd]));
+  const xmax = Math.min(1, Math.max(0.5, Math.ceil((top + 0.05) * 10) / 10));
+  const ticks = Array.from({ length: Math.round(xmax / 0.1) + 1 }, (_, i) => i / 10);
+  const x = (v: number) => left + (Math.min(v, xmax) / xmax) * (w - left - right);
   return (
     <div>
       <svg width="100%" viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Validation macro-F1 by architecture">
-        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+        {ticks.map((t) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={4} y2={h - 24} stroke={GRID} />
             <text x={x(t)} y={h - 8} fontSize="10.5" textAnchor="middle" fill={INK_3}>
-              {t.toFixed(2)}
+              {t.toFixed(1)}
             </text>
           </g>
         ))}
@@ -335,7 +349,7 @@ export function ComparisonDots({
                 {r.label}
               </text>
               <rect x={x(0)} y={cy - 5} width={Math.max(1, x(r.mean) - x(0))} height={10} rx={3} fill={r.chosen ? SERIES : "#9dc8f7"} />
-              <line x1={x(Math.max(0, r.mean - r.sd))} x2={x(Math.min(1, r.mean + r.sd))} y1={cy} y2={cy} stroke={INK} strokeWidth="1.5" />
+              <line x1={x(Math.max(0, r.mean - r.sd))} x2={x(r.mean + r.sd)} y1={cy} y2={cy} stroke={INK} strokeWidth="1.5" />
               {r.seeds.map((s, j) => (
                 <circle
                   key={j}
@@ -350,7 +364,7 @@ export function ComparisonDots({
                 />
               ))}
               <text x={w - right + 10} y={cy + 4} fontSize="12" fill={INK} className="num">
-                {r.mean.toFixed(2)} ± {r.sd.toFixed(2)}
+                {r.mean.toFixed(3)} ± {r.sd.toFixed(3)}
               </text>
             </g>
           );

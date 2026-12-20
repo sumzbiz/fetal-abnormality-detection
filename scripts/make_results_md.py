@@ -30,6 +30,12 @@ def ci(c: list | None, digits: int = 1) -> str:
     return f"{100 * c[0]:.{digits}f} to {100 * c[1]:.{digits}f} %"
 
 
+def ci_score(c: list | None, digits: int = 3) -> str:
+    if not c or any(v is None or v != v for v in c):
+        return "n/a"
+    return f"{c[0]:.{digits}f} to {c[1]:.{digits}f}"
+
+
 def num(x: float | None, digits: int = 2) -> str:
     return "n/a" if x is None or x != x else f"{x:.{digits}f}"
 
@@ -131,7 +137,8 @@ def section_calibration(lines, cal, thr, data) -> None:
             "",
             "Rule: refer if the top class is not normal, or if normal is suggested with a calibrated "
             f"confidence below the threshold. The threshold is the smallest value whose validation "
-            f"sensitivity (abnormal pictures referred) is at least {pct(thr['target_sensitivity'], 0)}.",
+            f"sensitivity (abnormal pictures referred) is at least {pct(thr['target_sensitivity'], 0)}"
+            + (f", but at least {num(thr['floor'], 2)} (see below)." if "floor" in thr else "."),
             "",
             f"- Target reached on validation: {'yes' if thr['reached'] else 'no'}. Chosen threshold "
             f"**{num(c['threshold'], 3)}**: {pct(c['sensitivity'])} of abnormal and "
@@ -140,8 +147,8 @@ def section_calibration(lines, cal, thr, data) -> None:
             *(
                 [
                     f"- The {pct(thr['target_sensitivity'], 0)} rule alone gave "
-                    f"{num(thr['rule_threshold'], 3)}. A floor of {num(thr['floor'], 2)} was added "
-                    f"after that result and before the test run: {thr['floor_reason']}"
+                    f"{num(thr['rule_threshold'], 3)}, because no abnormal validation picture was "
+                    f"called normal. A floor of {num(thr['floor'], 2)} applies. {thr['floor_reason']}"
                 ]
                 if thr.get("floor_applied")
                 else []
@@ -183,18 +190,24 @@ def section_test(lines, t, run) -> None:
         "|---|---|---|",
         f"| Accuracy, {len(t['classes'])} classes | {pct(t['accuracy'])} | {ci(c.get('accuracy'))} |",
         f"| Macro-F1 over the {len(t['macro_f1_classes'])} classes present | "
-        f"{num(t['macro_f1'], 3)} | {ci(c.get('macro_f1'))} |",
+        f"{num(t['macro_f1'], 3)} | {ci_score(c.get('macro_f1'))} |",
         f"| Normal vs abnormal: sensitivity (top class not normal) | {pct(nva['sensitivity'])} "
         f"| {ci(c.get('sensitivity'))} |",
         f"| Normal vs abnormal: specificity | {pct(nva['specificity'])} | {ci(c.get('specificity'))} |",
         f"| Normal vs abnormal: ROC AUC (1 - P(normal)) | {num(nva['auc'], 3)} | "
-        f"{ci(c.get('auc'), 1).replace(' %', '') if c.get('auc') else 'n/a'} |",
+        f"{ci_score(c.get('auc'))} |",
         f"| Referral rule: abnormal referred (sensitivity) | {pct(r['sensitivity'])} | "
         f"{ci(c.get('referral_sensitivity'))} |",
         f"| Referral rule: normal not referred (specificity) | {pct(r['specificity'])} | "
         f"{ci(c.get('referral_specificity'))} |",
         f"| Referral rate | {pct(r['referral_rate'])} | {ci(c.get('referral_rate'))} |",
         f"| Expected calibration error (test) | {num(t['ece_test'], 3)} | |",
+        "",
+        "**Read the normal-vs-abnormal rows with care.** Every normal picture in this dataset is a "
+        "FETAL_PLANES_DB image and every anomaly comes from one other, unnamed source "
+        "([dataset_card.md](dataset_card.md), item 2), so a model can separate them partly by "
+        "image source (hospital, machine, image style) instead of anatomy. These numbers are "
+        "probably flattered and say little about real screening performance.",
         "",
         f'For scale: always answering "normal" would score {pct(r["normal_pictures"] / total)} '
         f"accuracy here ({r['normal_pictures']:.0f} of {total:.0f} test pictures are normal).",
@@ -245,7 +258,7 @@ def _display(t: dict, folder: str) -> str:
     return next((c["display_name"] for c in t["classes"] if c["folder"] == folder), folder)
 
 
-def section_compare(lines, t) -> None:
+def section_compare(lines, t, comparison, selection) -> None:
     lines += ["## 5. Baseline vs transfer learning on the test set (deck slide 15)", ""]
     cmp = (t or {}).get("comparison_models")
     if not cmp:
@@ -261,13 +274,58 @@ def section_compare(lines, t) -> None:
         "Specificity | AUC |",
         "|---|---|---|---|---|---|---|---|",
     ]
+    names = {a: v["display_name"] for a, v in (comparison or {}).get("architectures", {}).items()}
+    chosen = names.get(t["arch"], t["arch"])
+    nva = t["normal_vs_abnormal"]
+    val_chosen = (comparison or {}).get("architectures", {}).get(t["arch"], {})
+    seed = (selection or {}).get("chosen_seed")
+    seeds = val_chosen.get("seeds", [])
+    val_f1 = val_chosen["val_macro_f1"][seeds.index(seed)] if seed in seeds else None
+    lines.append(
+        f"| {chosen} (chosen; ONNX pipeline, calibrated) | {seed if seed is not None else 'n/a'} "
+        f"| {num(val_f1, 3)} | {pct(t['accuracy'])} | {num(t['macro_f1'], 3)} "
+        f"| {pct(nva['sensitivity'])} | {pct(nva['specificity'])} | {num(nva['auc'], 3)} |"
+    )
     for arch, m in cmp.items():
         lines.append(
-            f"| {arch} | {m['seed']} | {num(m['val_macro_f1'], 3)} | {pct(m['accuracy'])} | "
-            f"{num(m['macro_f1'], 3)} | {pct(m['sensitivity'])} | {pct(m['specificity'])} | "
-            f"{num(m['auc'], 3)} |"
+            f"| {names.get(arch, arch)} | {m['seed']} | {num(m['val_macro_f1'], 3)} | "
+            f"{pct(m['accuracy'])} | {num(m['macro_f1'], 3)} | {pct(m['sensitivity'])} | "
+            f"{pct(m['specificity'])} | {num(m['auc'], 3)} |"
         )
+    better = [
+        names.get(a, a)
+        for a, m in cmp.items()
+        if m["accuracy"] > t["accuracy"] or m["macro_f1"] > t["macro_f1"]
+    ]
     lines.append("")
+    if better:
+        acc_ci, f1_ci = t["ci95"].get("accuracy"), t["ci95"].get("macro_f1")
+        inside = all(
+            acc_ci[0] <= m["accuracy"] <= acc_ci[1] and f1_ci[0] <= m["macro_f1"] <= f1_ci[1]
+            for a, m in cmp.items()
+            if names.get(a, a) in better
+        )
+        where = (
+            "Their scores lie inside the chosen model's 95 % confidence intervals"
+            if inside
+            else "At least one score lies outside the chosen model's 95 % confidence intervals"
+        )
+        lines += [
+            f"On this test set {', '.join(better)} scored higher than the chosen {chosen} on "
+            f"accuracy or macro-F1. {where}. The choice was not changed after seeing this: "
+            "picking the model on test results would be tuning on the test set.",
+            "",
+        ]
+    base = cmp.get("baseline_cnn")
+    if base:
+        lines += [
+            f"Baseline vs transfer learning: the baseline CNN trained from scratch reached "
+            f"{pct(base['accuracy'])} accuracy and macro-F1 {num(base['macro_f1'], 3)}; the "
+            f"pretrained models ranged from {pct(min(m['accuracy'] for a, m in cmp.items() if a != 'baseline_cnn'))} "
+            f"to {pct(max(m['accuracy'] for a, m in cmp.items() if a != 'baseline_cnn'))} accuracy "
+            f"(chosen model {pct(t['accuracy'])}).",
+            "",
+        ]
 
 
 def section_plane(lines, pv, t) -> None:
@@ -301,8 +359,10 @@ def section_plane(lines, pv, t) -> None:
         ext = e.get("external_normal_check")
         if ext:
             lines.append(
-                f"- External normal check: {ext['what']} {ext['images']} images; called normal "
-                f"{pct(ext['called_normal'])}."
+                f"- External normal check ({ext['images']} images): {ext['what']}. Called normal: "
+                f"{pct(ext['called_normal'])}. These come from the same source as the training "
+                "normals (other patients), so this checks consistency within that source, not "
+                "generalisation to new hospitals."
             )
         lines.append("")
     elif not pv:
@@ -319,13 +379,20 @@ def section_gradcam_latency(lines, t) -> None:
     lines += [
         "Source: `reports/test_metrics.json` (scripts/evaluate.py).",
         "",
+        "- Reviewed by eye on 2026-12-20 (not a measurement): in the test grid "
+        "(`reports/figures/scans/gradcam_test_grid.png`, two correct and up to two wrong examples "
+        "per class), fewer than half of the heatmaps sit on brain structures inside the skull; the "
+        "rest sit on the skull edge, the near field under the probe or the area below the head, "
+        "also for several correct suggestions. A correct suggestion therefore does not show that "
+        "the model used the anomaly itself.",
         f"- Share of CAM energy inside the detected scan area: mean {pct(g['energy_inside_scan_mean'])}, "
         f"minimum {pct(g['energy_inside_scan_min'])}; files with at least 90 % inside: "
         f"{pct(g['files_with_at_least_90_percent_inside'])}. {g['note']}",
         f"- Whole pipeline per scan (decode to heatmap) on this laptop's CPU, ONNX Runtime: median "
         f"{num(lat['threads_4']['median_ms'] / 1000, 2)} s, 95th percentile "
         f"{num(lat['threads_4']['p95_ms'] / 1000, 2)} s with 4 threads; median "
-        f"{num(lat['threads_2']['median_ms'] / 1000, 2)} s with 2 threads. Target: under 2 s. "
+        f"{num(lat['threads_2']['median_ms'] / 1000, 2)} s with 2 threads (more threads do not "
+        "help this small model). Target: under 2 s. "
         "A slower laptop will take longer: run benchmark.bat there.",
         "",
     ]
@@ -382,6 +449,9 @@ def section_problems(lines, data, comparison, selection, t) -> None:
             f"files ({used / tot['files']:.0%})."
         )
     items += [
+        "Normal and abnormal pictures come from different sources (all normals are "
+        "FETAL_PLANES_DB images), so the strong normal-vs-abnormal and referral numbers are "
+        "probably flattered by source differences; they cannot be taken as screening accuracy.",
         "There are no patient identifiers; cases were reconstructed from file names and image "
         "similarity, so some leakage between splits cannot be ruled out.",
         "The heatmap check only shows that the model looks inside the scan, not that it looks at "
@@ -413,7 +483,7 @@ def main() -> None:
     section_validation(lines, comparison, selection, latency)
     section_calibration(lines, cal, thr, data)
     section_test(lines, t, run)
-    section_compare(lines, t)
+    section_compare(lines, t, comparison, selection)
     section_plane(lines, pv, t)
     section_gradcam_latency(lines, t)
     section_context(lines)

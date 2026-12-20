@@ -27,6 +27,12 @@ function ci(c: [number, number] | undefined): string {
   return `95% CI ${pct(c[0])} to ${pct(c[1])}`;
 }
 
+/** Picture counts are picture-weighted, so they can be fractional; show whole numbers as such. */
+function count(v: number | undefined | null): string {
+  if (v === undefined || v === null || Number.isNaN(v)) return "–";
+  return Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1);
+}
+
 function n(v: number | undefined | null, digits = 0): string {
   if (v === undefined || v === null || Number.isNaN(v)) return "–";
   return v.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
@@ -116,8 +122,8 @@ function Headline({ t }: { t: Json }) {
           <div className="figure-value num">{pct(r.sensitivity)}</div>
           <div className="figure-ci num">{ci(c.referral_sensitivity)}</div>
           <p className="figure-note">
-            The referral rule sent {n(r.abnormal_pictures - r.missed_abnormal_pictures, 1)} of{" "}
-            {n(r.abnormal_pictures, 1)} abnormal pictures to a specialist.
+            The referral rule sent {count(r.abnormal_pictures - r.missed_abnormal_pictures)} of{" "}
+            {count(r.abnormal_pictures)} abnormal pictures to a specialist.
           </p>
         </div>
         <div className="figure">
@@ -140,7 +146,11 @@ function Headline({ t }: { t: Json }) {
             {pct(t.normal_vs_abnormal.sensitivity)} / {pct(t.normal_vs_abnormal.specificity)}
           </div>
           <div className="figure-ci num">sensitivity / specificity, AUC {n(t.normal_vs_abnormal.auc, 3)}</div>
-          <p className="figure-note">Abnormal means the top class is not normal, before the confidence threshold.</p>
+          <p className="figure-note">
+            Abnormal means the top class is not normal, before the confidence threshold. Probably flattered: all normal
+            pictures come from one hospital dataset and all anomalies from another, so the model can partly tell them
+            apart by image source.
+          </p>
         </div>
         <div className="figure">
           <div className="figure-label">Time per scan on this computer</div>
@@ -156,7 +166,7 @@ function Headline({ t }: { t: Json }) {
           <div className="figure-ci num">average share of heatmap energy inside the scan area</div>
           <p className="figure-note">
             A check that the model looks at the scan, not at text or the background. It does not show that it looks at
-            the lesion.
+            the lesion: by eye, fewer than half of the test heatmaps sit on brain structures inside the skull.
           </p>
         </div>
       </div>
@@ -251,7 +261,7 @@ function Referral({ t, threshold }: { t: Json; threshold: Json }) {
             <>
               <p className="sub">
                 {pct(t.referral.referral_rate)} of test pictures referred. Abnormal pictures not referred:{" "}
-                {n(t.referral.missed_abnormal_pictures, 1)} of {n(t.referral.abnormal_pictures, 1)}.
+                {count(t.referral.missed_abnormal_pictures)} of {count(t.referral.abnormal_pictures)}.
               </p>
               {missed.length > 0 ? (
                 <BarRows
@@ -340,6 +350,22 @@ function Selection({ validation, selection, latency, test }: { validation: Json;
     };
   });
   const cmp: Record<string, Json> = test?.comparison_models ?? {};
+  const nameOf = (a: string) => validation?.architectures?.[a]?.display_name ?? a;
+  const better = test
+    ? Object.entries(cmp)
+        .filter(([, m]) => m.accuracy > test.accuracy || m.macro_f1 > test.macro_f1)
+        .map(([a, m]) => ({ name: nameOf(a), m }))
+    : [];
+  const insideCi =
+    test?.ci95?.accuracy && test?.ci95?.macro_f1
+      ? better.every(
+          ({ m }) =>
+            m.accuracy >= test.ci95.accuracy[0] &&
+            m.accuracy <= test.ci95.accuracy[1] &&
+            m.macro_f1 >= test.ci95.macro_f1[0] &&
+            m.macro_f1 <= test.ci95.macro_f1[1],
+        )
+      : false;
   return (
     <section className="section" aria-labelledby="h-select">
       <h2 id="h-select">How the model was chosen</h2>
@@ -399,7 +425,10 @@ function Selection({ validation, selection, latency, test }: { validation: Json;
       {Object.keys(cmp).length > 0 && (
         <div className="card" style={{ marginTop: 16 }}>
           <h3>Baseline against transfer learning, on the test set</h3>
-          <p className="sub">Best seed of each, same test pictures, no referral threshold</p>
+          <p className="sub">
+            Best seed of each, same test pictures, no referral threshold. The chosen model runs through the app's own
+            ONNX pipeline; the others in PyTorch.
+          </p>
           <table className="data" style={{ marginTop: 10 }}>
             <thead>
               <tr>
@@ -412,9 +441,22 @@ function Selection({ validation, selection, latency, test }: { validation: Json;
               </tr>
             </thead>
             <tbody>
+              {test && (
+                <tr>
+                  <td style={{ fontWeight: 650 }}>
+                    {nameOf(test.arch)}
+                    <span className="pill clear" style={{ marginLeft: 8 }}>chosen</span>
+                  </td>
+                  <td className="num">{pct(test.accuracy)}</td>
+                  <td className="num">{n(test.macro_f1, 2)}</td>
+                  <td className="num">{pct(test.normal_vs_abnormal.sensitivity)}</td>
+                  <td className="num">{pct(test.normal_vs_abnormal.specificity)}</td>
+                  <td className="num">{n(test.normal_vs_abnormal.auc, 3)}</td>
+                </tr>
+              )}
               {Object.entries(cmp).map(([a, r]) => (
                 <tr key={a}>
-                  <td>{validation?.architectures?.[a]?.display_name ?? a}</td>
+                  <td>{nameOf(a)}</td>
                   <td className="num">{pct(r.accuracy)}</td>
                   <td className="num">{n(r.macro_f1, 2)}</td>
                   <td className="num">{pct(r.sensitivity)}</td>
@@ -424,6 +466,16 @@ function Selection({ validation, selection, latency, test }: { validation: Json;
               ))}
             </tbody>
           </table>
+          {better.length > 0 && (
+            <p className="small" style={{ marginTop: 10, maxWidth: 820 }}>
+              On this test set {better.map((b) => b.name).join(" and ")} scored higher than the chosen model.{" "}
+              {insideCi
+                ? "Its scores lie inside the chosen model's 95% confidence intervals, so with so few test pictures the difference may be chance."
+                : "At least one score lies outside the chosen model's 95% confidence intervals."}{" "}
+              The choice was not changed after seeing this: picking the model on test results would be tuning on the test
+              set.
+            </p>
+          )}
           <Source>
             <code>reports/test_metrics.json</code> (comparison_models) from <code>scripts/evaluate.py</code>
           </Source>
@@ -572,6 +624,11 @@ function Limitations({ t, dataset }: { t: Json; dataset: Json }) {
           The data is one small public collection.
           {single !== null && ` ${single} of the 16 classes come from a single case each`}
           {unmeasured !== null && `, and ${unmeasured} classes have no test picture at all, so their accuracy is unknown`}.
+        </li>
+        <li>
+          Every normal picture comes from one public hospital dataset (FETAL_PLANES_DB) and every anomaly from another
+          source, so the model can partly learn which source an image came from instead of its anatomy. The
+          normal-vs-abnormal and referral figures above are probably better than real screening would be.
         </li>
         <li>There are no patient identifiers; cases were reconstructed from file names and image similarity.</li>
         <li>
