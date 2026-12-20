@@ -529,3 +529,14 @@ and preprocess.py is not edited (its hash is the cache fingerprint stored with t
   1.2 MB. The timings (first start 21-34 s, later starts about 9 s, 0.25-0.26 s per scan) are
   slower than 0.2.0's because this laptop was on battery power: the release tests now record
   mains or battery, and the README table says which. The analysis code is the same as 0.2.0.
+
+## 2026-12-20 (afternoon): GitHub
+
+- With the user's yes, created the private repository sumzbiz/fetal-abnormality-detection and
+  pushed main. The login needed the extra `workflow` permission (granted by the user) because the
+  repository contains .github/workflows/ci.yml. The first CI run on GitHub passed.
+- Published release v0.2.1 (tag on ba6d2f1, the commit the zips were built from) with
+  FetalScanCheck.zip, FetalScanCheck_offline.zip and the three ONNX models with their JSON files,
+  checked to be byte-identical to the models inside the zips. The source zip was not uploaded:
+  GitHub offers the same source archive for every tag.
+- With the user's yes, deleted the leftover test installs in .cache/release test (8.1 GB freed).
