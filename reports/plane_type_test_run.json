@@ -1,0 +1,10 @@
+{
+  "status": "done",
+  "started": "2026-12-20T11:07:35",
+  "finished": "2026-12-20T11:07:46",
+  "model_version": "planetype-mobilenetv3_large-s0-20261220-98e3ec0d",
+  "plane_type_onnx_sha256": "98e3ec0df234001b01d2f3208c1413ef2c8d9728b903dea9fce124504f07b4be",
+  "git_commit": "7a1b0a72cfc6f3490bca6aa17b357b2b7e59018c",
+  "git_dirty": "True",
+  "test_images": 1406
+}

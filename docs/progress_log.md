@@ -434,3 +434,14 @@ and preprocess.py is not edited (its hash is the cache fingerprint stored with t
   Each analysis also returns pictures of the preprocessing steps, drawn from masks the pipeline
   already computes. The PDF has a patient section; details typed in the app are printed on that
   copy only and never stored (sent by POST, not in the address).
+- Plane-type test, run once (11:07:35-11:07:46, reports/plane_type_test.json): 1,406 images from
+  895 patients; accuracy 83.4 % (95 % CI 81.3-85.2 %, resampling patients), macro-F1 0.820;
+  recall trans-thalamic 88 %, trans-ventricular 71 %, trans-cerebellar 83 %; calibration error
+  0.027. As on validation, the main error is trans-ventricular images named trans-thalamic (28 %).
+  The marker's `git_dirty: True` again only reflects the run's own new output files; the tree was
+  clean at commit 7a1b0a7 when it started.
+- On the Roboflow test pictures (no plane labels) it names 87 % trans-thalamic, 13 %
+  trans-cerebellar and almost never trans-ventricular, although ventriculomegaly is usually
+  measured on the trans-ventricular plane. That cannot be checked without labels; it may be a
+  shift between the two image sources. The interface says the plane type was tested on
+  FETAL_PLANES_DB images only.
